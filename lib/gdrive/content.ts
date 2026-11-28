@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
+import fs from 'fs';
+import path from 'path';
 import { getDriveClient, getFolderFiles, downloadFile, getFileMetadata } from './client';
+import { CONTENT_DIRS, GalleryImage } from './content-types';
 
 /**
  * Build a publicly embeddable Google Drive image URL.
@@ -10,6 +13,24 @@ import { getDriveClient, getFolderFiles, downloadFile, getFileMetadata } from '.
  */
 export function getDriveImageUrl(fileId: string, size = 'w1600'): string {
   return `https://drive.google.com/thumbnail?id=${fileId}&sz=${size}`;
+}
+
+/**
+ * Resolve local gallery image metadata from content/gallery/<image>.json
+ * when it exists, so saved metadata (title, description, category, url)
+ * can take precedence over Drive-derived defaults.
+ */
+function getLocalGalleryImage(fileName: string): GalleryImage | null {
+  const metadataPath = path.join(CONTENT_DIRS.gallery, `${path.parse(fileName).name}.json`);
+  if (!fs.existsSync(metadataPath)) return null;
+  try {
+    const content = fs.readFileSync(metadataPath, 'utf-8');
+    const metadata = JSON.parse(content) as GalleryImage;
+    if (metadata) return metadata;
+  } catch {
+    // Ignore invalid local metadata and fall back to Drive defaults.
+  }
+  return null;
 }
 
 /**
@@ -37,6 +58,11 @@ export async function fetchGalleryImages() {
 
           // Determine dimensions
           const dimensions = await getImageDimensions(content);
+
+          const localImage = getLocalGalleryImage(file.name || '');
+          if (localImage) {
+            return { ...localImage, url: getDriveImageUrl(file.id), indexable: true };
+          }
 
           return {
             id: file.id!,

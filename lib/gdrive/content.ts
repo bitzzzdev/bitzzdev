@@ -61,7 +61,7 @@ export async function fetchGalleryImages() {
 
           const localImage = getLocalGalleryImage(file.name || '');
           if (localImage) {
-            return { ...localImage, url: getDriveImageUrl(file.id), indexable: true };
+            return { ...localImage, url: getDriveImageUrl(file.id || ''), indexable: true };
           }
 
           return {

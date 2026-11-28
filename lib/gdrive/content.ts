@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 import { getDriveClient, getFolderFiles, downloadFile, getFileMetadata } from './client';
-import { CONTENT_DIRS, GalleryImage } from './content-types';
+import { CONTENT_DIRS, GalleryImage } from '../content-types';
 
 /**
  * Build a publicly embeddable Google Drive image URL.

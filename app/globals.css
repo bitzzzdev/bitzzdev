@@ -2288,7 +2288,6 @@ body {
 .gallery-item {
   background: var(--bg-elevated);
   border: 1px solid var(--border-faint);
-  border-radius: 8px;
   overflow: hidden;
   position: relative;
   min-width: 0;
@@ -2497,7 +2496,6 @@ body {
 .writing-card {
   background: var(--bg-elevated);
   border: 1px solid var(--border-faint);
-  border-radius: 8px;
   padding: 20px;
   display: flex;
   flex-direction: column;

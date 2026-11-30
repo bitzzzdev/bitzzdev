@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const posts = getWritingPostsLocal(false); // Include unpublished for dashboard
+    const posts = await getWritingPosts(false); // Include unpublished for dashboard
     return NextResponse.json({ posts });
   } catch (error) {
     console.error('Writings GET error:', error);

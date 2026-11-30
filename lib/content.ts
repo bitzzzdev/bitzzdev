@@ -113,10 +113,17 @@ export function reorderTags(tagNames: string[]): void {
 export async function getGalleryImages(): Promise<GalleryImage[]> {
   // Use Google Drive if configured and enabled
   if (process.env.USE_GOOGLE_DRIVE === 'true' && process.env.GOOGLE_DRIVE_GALLERY_FOLDER_ID) {
-    return (await fetchGalleryImages()) as GalleryImage[];
+    try {
+      const driveImages = await fetchGalleryImages();
+      if (driveImages && driveImages.length > 0) {
+        return driveImages as GalleryImage[];
+      }
+    } catch {
+      // Drive unavailable, fall through to local files
+    }
   }
 
-  // Otherwise load from local files
+  // Otherwise load from local files (also fallback when Drive is empty or fails)
   const galleryDir = CONTENT_DIRS.gallery;
   if (!fs.existsSync(galleryDir)) return [];
 
@@ -129,6 +136,8 @@ export async function getGalleryImages(): Promise<GalleryImage[]> {
       const metadata = JSON.parse(content) as GalleryImage;
       const imagePath = path.join(CONTENT_DIRS.publicGallery, metadata.filename);
       if (fs.existsSync(imagePath)) {
+        // Prefer local file URL so images render even if Drive is unavailable
+        metadata.url = `/gallery/${metadata.filename}`;
         images.push(metadata);
       }
     } catch {

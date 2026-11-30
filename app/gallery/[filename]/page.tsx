@@ -4,10 +4,15 @@ import Link from 'next/link';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import JsonLd from '@/components/JsonLd';
-import { getGalleryImage, getGalleryImages } from '@/lib/content';
+import { getGalleryImage, getGalleryImages, getGalleryImagesFromDns } from '@/lib/content';
 
 interface GalleryImagePageProps {
   params: Promise<{ filename: string }>;
+}
+
+async function resolveGalleryImages() {
+  const dnsGallery = await getGalleryImagesFromDns();
+  return dnsGallery ?? (await getGalleryImages());
 }
 
 export async function generateStaticParams() {
@@ -17,7 +22,8 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: GalleryImagePageProps): Promise<Metadata> {
   const { filename } = await params;
-  const image = (await getGalleryImages()).find(img => img.filename === filename) ?? getGalleryImage(filename);
+  const images = await resolveGalleryImages();
+  const image = images.find(img => img.filename === filename) ?? getGalleryImage(filename);
 
   if (!image) {
     return { title: 'Not Found' };
@@ -46,16 +52,16 @@ export async function generateMetadata({ params }: GalleryImagePageProps): Promi
 
 export default async function GalleryImagePage({ params }: GalleryImagePageProps) {
   const { filename } = await params;
-  const image = (await getGalleryImages()).find(img => img.filename === filename) ?? getGalleryImage(filename);
+  const images = await resolveGalleryImages();
+  const image = images.find(img => img.filename === filename) ?? getGalleryImage(filename);
 
   if (!image) {
     notFound();
   }
 
-  const allImages = await getGalleryImages();
-  const currentIndex = allImages.findIndex(img => img.filename === filename);
-  const prevImage = currentIndex > 0 ? allImages[currentIndex - 1] : null;
-  const nextImage = currentIndex < allImages.length - 1 ? allImages[currentIndex + 1] : null;
+  const currentIndex = images.findIndex(img => img.filename === filename);
+  const prevImage = currentIndex > 0 ? images[currentIndex - 1] : null;
+  const nextImage = currentIndex < images.length - 1 ? images[currentIndex + 1] : null;
 
   const jsonLd = {
     '@context': 'https://schema.org',

@@ -772,6 +772,11 @@ body {
   text-underline-offset: 3px;
 }
 
+.dossier-val--muted {
+  color: var(--text-50);
+  font-size: 14px;
+}
+
 .dossier-edu {
   padding: 20px;
   border: 1px solid var(--border-faint);
@@ -1381,6 +1386,9 @@ body {
   background: var(--bg-elevated);
   letter-spacing: 0.02em;
   white-space: nowrap;
+  border-radius: 6px;
+  margin-right: 6px;
+  margin-bottom: 6px;
 }
 
 .repo-tag--more { color: var(--text-50); }
@@ -2427,7 +2435,7 @@ body {
   color: var(--text);
 }
 
-.gallery-image-article { margin: 0; }
+.gallery-image-article { margin: 0; padding: 0 var(--text-inset); }
 .gallery-image-main { max-width: 900px; width: 100%; height: auto; display: block; }
 
 .gallery-image-header {

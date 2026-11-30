@@ -3,7 +3,7 @@ import Link from 'next/link';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import JsonLd from '@/components/JsonLd';
-import { getWritingPosts, getWritingCategories } from '@/lib/content';
+import { getWritingPosts, getWritingPostsFromDns, getWritingCategories } from '@/lib/content';
 
 export const metadata: Metadata = {
   title: 'Writings | Dev Borah',
@@ -23,9 +23,10 @@ export const metadata: Metadata = {
   },
 }
 
-export default function WritingsPage() {
-  const posts = getWritingPosts();
-  const categories = getWritingCategories();
+export default async function WritingsPage() {
+  const dnsWritings = await getWritingPostsFromDns();
+  const posts = dnsWritings ?? (await getWritingPosts());
+  const categories = await getWritingCategories();
 
   const jsonLd = {
     '@context': 'https://schema.org',

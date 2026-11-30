@@ -3,7 +3,7 @@ import Link from 'next/link';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import JsonLd from '@/components/JsonLd';
-import { getGalleryImages, getGalleryCategories } from '@/lib/content';
+import { getGalleryImages, getGalleryImagesFromDns, getGalleryCategories } from '@/lib/content';
 
 export const metadata: Metadata = {
   title: 'Gallery | Dev Borah',
@@ -24,7 +24,8 @@ export const metadata: Metadata = {
 };
 
 export default async function GalleryPage() {
-  const images = await getGalleryImages();
+  const dnsGallery = await getGalleryImagesFromDns();
+  const images = dnsGallery ?? (await getGalleryImages());
   const categories = await getGalleryCategories();
 
   const jsonLd = {

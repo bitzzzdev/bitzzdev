@@ -1,12 +1,12 @@
 // Unified repository data layer for bitz.is-a.dev/repos.
 // Mirror source and GitHub accounts are configured via environment variables:
 //   REPO_SOURCE=github|gitlab        preferred source (default: github)
-//   REPO_GITHUB_ACCOUNTS=bitzzdev bitzzzdev   space-separated GitHub accounts (default: bitzzdev)
+//   REPO_GITHUB_ACCOUNTS=bitzzzdev bitzzdev   space-separated GitHub accounts (default: bitzzzdev)
 //   GITLAB_USER=bitzzdev             GitLab user/namespace (default: bitzzdev)
 // Change REPO_SOURCE at any time to switch the mirror.
 
 export const REPO_SOURCE: GitSource = (process.env.REPO_SOURCE as GitSource) ?? "github";
-export const GITHUB_ACCOUNTS: string[] = (process.env.REPO_GITHUB_ACCOUNTS ?? "bitzzdev")
+export const GITHUB_ACCOUNTS: string[] = (process.env.REPO_GITHUB_ACCOUNTS ?? "bitzzzdev bitzzdev")
   .split(/\s+/)
   .filter(Boolean);
 export const GITHUB_USER: string = GITHUB_ACCOUNTS[0];

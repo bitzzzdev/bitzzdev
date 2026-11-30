@@ -1,5 +1,5 @@
 import { getPublicRepos } from "@/lib/github";
-import { getGalleryImages, getWritingPosts } from "@/lib/content";
+import { getGalleryImages, getGalleryImagesFromDns, getWritingPosts, getWritingPostsFromDns } from "@/lib/content";
 import Link from "next/link";
 import AsciiWorkGrid from "@/components/AsciiWorkGrid";
 import SiteHeader from "@/components/SiteHeader";
@@ -12,8 +12,10 @@ import { xeh, xehTeam, xehProducts } from "@/lib/xeh";
 
 export default async function Home() {
   const repos = await getPublicRepos();
-  const galleryImages = await getGalleryImages();
-  const writingPosts = getWritingPosts(true);
+  const dnsGallery = await getGalleryImagesFromDns();
+  const galleryImages = dnsGallery ?? (await getGalleryImages());
+  const dnsWritings = await getWritingPostsFromDns();
+  const writingPosts = dnsWritings ?? (await getWritingPosts(true));
 
   return (
     <>
@@ -252,6 +254,8 @@ export default async function Home() {
                 <div className="dossier-item">
                   <span className="dossier-label">GitHub</span>
                   <span className="dossier-val">
+                    <a href="https://github.com/bitzzzdev" target="_blank" rel="noreferrer">@bitzzzdev</a>{" "}
+                    <span className="dossier-val--muted">/</span>{" "}
                     <a href="https://github.com/bitzzdev" target="_blank" rel="noreferrer">@bitzzdev</a>
                   </span>
                 </div>

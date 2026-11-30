@@ -108,15 +108,22 @@ export function reorderTags(tagNames: string[]): void {
 }
 
 /**
- * Read all gallery images with metadata
+ * Read all gallery images with metadata (local files only)
  */
 export async function getGalleryImages(): Promise<GalleryImage[]> {
-  // Use Google Drive if configured and enabled
-  if (process.env.USE_GOOGLE_DRIVE === 'true' && process.env.GOOGLE_DRIVE_GALLERY_FOLDER_ID) {
-    return (await fetchGalleryImages()) as GalleryImage[];
+  // Use Google Drive if configured and enabled (skip when DNS_ENV is active)
+  if (process.env.DNS_ENV !== 'true' && process.env.USE_GOOGLE_DRIVE === 'true' && process.env.GOOGLE_DRIVE_GALLERY_FOLDER_ID) {
+    try {
+      const driveImages = await fetchGalleryImages();
+      if (driveImages && driveImages.length > 0) {
+        return driveImages as GalleryImage[];
+      }
+    } catch {
+      // Drive unavailable, fall through to local files
+    }
   }
 
-  // Otherwise load from local files
+  // Otherwise load from local files (also fallback when Drive is empty or fails)
   const galleryDir = CONTENT_DIRS.gallery;
   if (!fs.existsSync(galleryDir)) return [];
 
@@ -129,6 +136,8 @@ export async function getGalleryImages(): Promise<GalleryImage[]> {
       const metadata = JSON.parse(content) as GalleryImage;
       const imagePath = path.join(CONTENT_DIRS.publicGallery, metadata.filename);
       if (fs.existsSync(imagePath)) {
+        // Prefer local file URL so images render even if Drive is unavailable
+        metadata.url = `/gallery/${metadata.filename}`;
         images.push(metadata);
       }
     } catch {
@@ -192,9 +201,9 @@ export function getGalleryImage(filename: string): GalleryImage | null {
 }
 
 /**
- * Read all writing posts
+ * Read all writing posts (local files only)
  */
-export function getWritingPosts(publishedOnly = true): WritingPost[] {
+export async function getWritingPosts(publishedOnly = true): Promise<WritingPost[]> {
   const writingsDir = CONTENT_DIRS.writings;
   if (!fs.existsSync(writingsDir)) return [];
 
@@ -235,24 +244,26 @@ export function getWritingPosts(publishedOnly = true): WritingPost[] {
 /**
  * Get writing posts by tag
  */
-export function getWritingPostsByTag(tag: string, publishedOnly = true): WritingPost[] {
+export async function getWritingPostsByTag(tag: string, publishedOnly = true): Promise<WritingPost[]> {
   if (tag === 'all') return getWritingPosts(publishedOnly);
-  return getWritingPosts(publishedOnly).filter(p => p.tags.map(t => t.toLowerCase()).includes(tag.toLowerCase()));
+  const posts = await getWritingPosts(publishedOnly);
+  return posts.filter(p => p.tags.map(t => t.toLowerCase()).includes(tag.toLowerCase()));
 }
 
 /**
  * Get writing posts by category
  */
-export function getWritingPostsByCategory(category: string, publishedOnly = true): WritingPost[] {
+export async function getWritingPostsByCategory(category: string, publishedOnly = true): Promise<WritingPost[]> {
   if (category === 'all') return getWritingPosts(publishedOnly);
-  return getWritingPosts(publishedOnly).filter(p => p.category.toLowerCase() === category.toLowerCase());
+  const posts = await getWritingPosts(publishedOnly);
+  return posts.filter(p => p.category.toLowerCase() === category.toLowerCase());
 }
 
 /**
  * Get all writing categories with counts
  */
-export function getWritingCategories(publishedOnly = true): WritingCategory[] {
-  const posts = getWritingPosts(publishedOnly);
+export async function getWritingCategories(publishedOnly = true): Promise<WritingCategory[]> {
+  const posts = await getWritingPosts(publishedOnly);
   const categoryMap = new Map<string, { count: number; order: number }>();
 
   for (const post of posts) {
@@ -399,5 +410,41 @@ export function bulkUpdateGalleryImageOrders(updates: { filename: string; order:
 export function bulkUpdateWritingPostOrders(updates: { slug: string; order: number }[]): void {
   for (const { slug, order } of updates) {
     updateWritingPostOrder(slug, order);
+  }
+}
+
+/**
+ * Fetch gallery images from the dns deployment when DNS_ENV is active.
+ */
+export async function getGalleryImagesFromDns(): Promise<GalleryImage[] | null> {
+  if (!process.env.DNS_ENV || !process.env.DNS_DEPLOYMENT_URL) return null;
+  try {
+    const res = await fetch(`${process.env.DNS_DEPLOYMENT_URL}/api/public/gallery`, {
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data || !Array.isArray(data.images)) return null;
+    return data.images as GalleryImage[];
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Fetch writing posts from the dns deployment when DNS_ENV is active.
+ */
+export async function getWritingPostsFromDns(): Promise<WritingPost[] | null> {
+  if (!process.env.DNS_ENV || !process.env.DNS_DEPLOYMENT_URL) return null;
+  try {
+    const res = await fetch(`${process.env.DNS_DEPLOYMENT_URL}/api/public/writings`, {
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data || !Array.isArray(data.posts)) return null;
+    return data.posts as WritingPost[];
+  } catch {
+    return null;
   }
 }

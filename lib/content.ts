@@ -108,33 +108,9 @@ export function reorderTags(tagNames: string[]): void {
 }
 
 /**
- * Fetch gallery images from the dns deployment when DNS_ENV is active.
- */
-async function fetchGalleryFromDns(): Promise<GalleryImage[] | null> {
-  if (!process.env.DNS_ENV || !process.env.DNS_DEPLOYMENT_URL) return null;
-  try {
-    const res = await fetch(`${process.env.DNS_DEPLOYMENT_URL}/api/public/gallery`, {
-      headers: { Accept: 'application/json' },
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (!data || !Array.isArray(data.images)) return null;
-    return data.images as GalleryImage[];
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Read all gallery images with metadata
+ * Read all gallery images with metadata (local files only)
  */
 export async function getGalleryImages(): Promise<GalleryImage[]> {
-  // When DNS_ENV is active, fetch gallery from the dns deployment
-  const dnsImages = await fetchGalleryFromDns();
-  if (dnsImages && dnsImages.length > 0) {
-    return dnsImages;
-  }
-
   // Use Google Drive if configured and enabled
   if (process.env.USE_GOOGLE_DRIVE === 'true' && process.env.GOOGLE_DRIVE_GALLERY_FOLDER_ID) {
     try {
@@ -225,9 +201,9 @@ export function getGalleryImage(filename: string): GalleryImage | null {
 }
 
 /**
- * Read all writing posts (local files only - used by dashboard API)
+ * Read all writing posts (local files only)
  */
-export function getWritingPostsLocal(publishedOnly = true): WritingPost[] {
+export async function getWritingPosts(publishedOnly = true): Promise<WritingPost[]> {
   const writingsDir = CONTENT_DIRS.writings;
   if (!fs.existsSync(writingsDir)) return [];
 
@@ -263,37 +239,6 @@ export function getWritingPostsLocal(publishedOnly = true): WritingPost[] {
   }
 
   return posts.sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999) || new Date(b.date).getTime() - new Date(a.date).getTime());
-}
-
-/**
- * Fetch writing posts from the dns deployment when DNS_ENV is active.
- */
-async function fetchWritingsFromDns(): Promise<WritingPost[] | null> {
-  if (!process.env.DNS_ENV || !process.env.DNS_DEPLOYMENT_URL) return null;
-  try {
-    const res = await fetch(`${process.env.DNS_DEPLOYMENT_URL}/api/public/writings`, {
-      headers: { Accept: 'application/json' },
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (!data || !Array.isArray(data.posts)) return null;
-    return data.posts as WritingPost[];
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Read all writing posts (DNS-aware - fetches from dns deployment when DNS_ENV is active)
- */
-export async function getWritingPosts(publishedOnly = true): Promise<WritingPost[]> {
-  // When DNS_ENV is active, fetch writings from the dns deployment
-  const dnsPosts = await fetchWritingsFromDns();
-  if (dnsPosts && dnsPosts.length > 0) {
-    return publishedOnly ? dnsPosts.filter(p => p.published) : dnsPosts;
-  }
-
-  return getWritingPostsLocal(publishedOnly);
 }
 
 /**

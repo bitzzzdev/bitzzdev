@@ -252,6 +252,8 @@ export default async function Home() {
                 <div className="dossier-item">
                   <span className="dossier-label">GitHub</span>
                   <span className="dossier-val">
+                    <a href="https://github.com/bitzzzdev" target="_blank" rel="noreferrer">@bitzzzdev</a>{" "}
+                    <span className="dossier-val--muted">/</span>{" "}
                     <a href="https://github.com/bitzzdev" target="_blank" rel="noreferrer">@bitzzdev</a>
                   </span>
                 </div>

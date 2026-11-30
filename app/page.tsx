@@ -13,7 +13,7 @@ import { xeh, xehTeam, xehProducts } from "@/lib/xeh";
 export default async function Home() {
   const repos = await getPublicRepos();
   const galleryImages = await getGalleryImages();
-  const writingPosts = getWritingPosts(true);
+  const writingPosts = await getWritingPosts(true);
 
   return (
     <>

@@ -67,7 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
 
     // Writing posts (published only)
-    const writingPosts = getWritingPosts(true);
+    const writingPosts = await getWritingPosts(true);
     const writingEntries: MetadataRoute.Sitemap = writingPosts.map((post) => ({
       url: `https://bitz.is-a.dev/writings/${post.slug}`,
       lastModified: new Date(post.date),

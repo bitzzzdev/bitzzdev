@@ -1,32 +1,19 @@
-import fs from 'fs';
-import path from 'path';
-import matter from 'gray-matter';
 import { GalleryImage, WritingPost, CONTENT_DIRS, GalleryCategory, WritingCategory, TagConfig, ALLOWED_IMAGE_EXTS, MAX_FILE_SIZE } from './content-types';
-import { fetchGalleryImages } from './gdrive/content';
 
 // Re-export constants for API routes
 export { ALLOWED_IMAGE_EXTS, MAX_FILE_SIZE, CONTENT_DIRS } from './content-types';
 
-// Ensure content directories exist
-function ensureDir(dir: string) {
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
-}
-
-ensureDir(CONTENT_DIRS.gallery);
-ensureDir(CONTENT_DIRS.writings);
-ensureDir(CONTENT_DIRS.publicGallery);
-ensureDir(CONTENT_DIRS.publicWritings);
-ensureDir(CONTENT_DIRS.tags);
-
 /**
- * Tag configuration file path
+ * Tag configuration file path (DNS-only - tags come from DNS deployment)
  */
 const TAGS_CONFIG_FILE = path.join(CONTENT_DIRS.tags, 'tags.json');
 
+import fs from 'fs';
+import path from 'path';
+import matter from 'gray-matter';
+
 /**
- * Read tag configuration
+ * Read tag configuration (local only for dashboard)
  */
 export function getTagConfig(): TagConfig[] {
   if (!fs.existsSync(TAGS_CONFIG_FILE)) {
@@ -41,7 +28,7 @@ export function getTagConfig(): TagConfig[] {
 }
 
 /**
- * Save tag configuration
+ * Save tag configuration (local only for dashboard)
  */
 export function saveTagConfig(tags: TagConfig[]): void {
   fs.writeFileSync(TAGS_CONFIG_FILE, JSON.stringify(tags, null, 2));
@@ -97,7 +84,6 @@ export function reorderTags(tagNames: string[]): void {
     return null;
   }).filter(Boolean) as TagConfig[];
   
-  // Add any tags not in the reorder list (at the end)
   const existingNames = new Set(tagNames);
   for (const tag of tags) {
     if (!existingNames.has(tag.name)) {
@@ -108,44 +94,26 @@ export function reorderTags(tagNames: string[]): void {
 }
 
 /**
- * Read all gallery images with metadata (local files only)
+ * Fetch gallery images from the DNS deployment.
+ * Always fetches from DNS - no local fallback, no Google Drive.
  */
 export async function getGalleryImages(): Promise<GalleryImage[]> {
-  // Use Google Drive if configured and enabled (skip when DNS_ENV is active)
-  if (process.env.DNS_ENV !== 'true' && process.env.USE_GOOGLE_DRIVE === 'true' && process.env.GOOGLE_DRIVE_GALLERY_FOLDER_ID) {
-    try {
-      const driveImages = await fetchGalleryImages();
-      if (driveImages && driveImages.length > 0) {
-        return driveImages as GalleryImage[];
-      }
-    } catch {
-      // Drive unavailable, fall through to local files
-    }
+  if (!process.env.DNS_ENV || !process.env.DNS_DEPLOYMENT_URL) {
+    console.warn('DNS_ENV or DNS_DEPLOYMENT_URL not set, returning empty gallery');
+    return [];
   }
-
-  // Otherwise load from local files (also fallback when Drive is empty or fails)
-  const galleryDir = CONTENT_DIRS.gallery;
-  if (!fs.existsSync(galleryDir)) return [];
-
-  const files = fs.readdirSync(galleryDir).filter(f => f.endsWith('.json'));
-  const images: GalleryImage[] = [];
-
-  for (const file of files) {
-    try {
-      const content = fs.readFileSync(path.join(galleryDir, file), 'utf-8');
-      const metadata = JSON.parse(content) as GalleryImage;
-      const imagePath = path.join(CONTENT_DIRS.publicGallery, metadata.filename);
-      if (fs.existsSync(imagePath)) {
-        // Prefer local file URL so images render even if Drive is unavailable
-        metadata.url = `/gallery/${metadata.filename}`;
-        images.push(metadata);
-      }
-    } catch {
-      // Skip invalid files
-    }
+  try {
+    const res = await fetch(`${process.env.DNS_DEPLOYMENT_URL}/api/public/gallery`, {
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    if (!data || !Array.isArray(data.images)) return [];
+    return data.images as GalleryImage[];
+  } catch {
+    return [];
   }
-
-  return images.sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999) || new Date(b.date).getTime() - new Date(a.date).getTime());
 }
 
 /**
@@ -186,59 +154,38 @@ export async function getGalleryCategories(): Promise<GalleryCategory[]> {
 }
 
 /**
- * Get a single gallery image by filename
+ * Get a single gallery image by filename (from DNS)
  */
-export function getGalleryImage(filename: string): GalleryImage | null {
-  const metadataPath = path.join(CONTENT_DIRS.gallery, `${path.parse(filename).name}.json`);
-  if (!fs.existsSync(metadataPath)) return null;
-
-  try {
-    const content = fs.readFileSync(metadataPath, 'utf-8');
-    return JSON.parse(content) as GalleryImage;
-  } catch {
-    return null;
-  }
+export async function getGalleryImage(filename: string): Promise<GalleryImage | null> {
+  const images = await getGalleryImages();
+  return images.find(img => img.filename === filename) ?? null;
 }
 
 /**
- * Read all writing posts (local files only)
+ * Fetch writing posts from the DNS deployment.
+ * Always fetches from DNS - no local fallback, no Google Drive.
  */
 export async function getWritingPosts(publishedOnly = true): Promise<WritingPost[]> {
-  const writingsDir = CONTENT_DIRS.writings;
-  if (!fs.existsSync(writingsDir)) return [];
-
-  const files = fs.readdirSync(writingsDir).filter(f => f.endsWith('.md') || f.endsWith('.mdx'));
-  const posts: WritingPost[] = [];
-
-  for (const file of files) {
-    try {
-      const content = fs.readFileSync(path.join(writingsDir, file), 'utf-8');
-      const { data, content: markdownContent } = matter(content);
-      const slug = path.parse(file).name;
-
-      const post: WritingPost = {
-        slug,
-        title: data.title || slug,
-        description: data.description,
-        category: data.category || 'general',
-        tags: data.tags || [],
-        date: data.date || new Date().toISOString(),
-        published: data.published !== false,
-        featured: data.featured,
-        readingTime: data.readingTime,
-        content: markdownContent,
-        order: data.order,
-      };
-
-      if (!publishedOnly || post.published) {
-        posts.push(post);
-      }
-    } catch {
-      // Skip invalid files
-    }
+  if (!process.env.DNS_ENV || !process.env.DNS_DEPLOYMENT_URL) {
+    console.warn('DNS_ENV or DNS_DEPLOYMENT_URL not set, returning empty writings');
+    return [];
   }
-
-  return posts.sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999) || new Date(b.date).getTime() - new Date(a.date).getTime());
+  try {
+    const res = await fetch(`${process.env.DNS_DEPLOYMENT_URL}/api/public/writings`, {
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    if (!data || !Array.isArray(data.posts)) return [];
+    let posts = data.posts as WritingPost[];
+    if (publishedOnly) {
+      posts = posts.filter(p => p.published);
+    }
+    return posts;
+  } catch {
+    return [];
+  }
 }
 
 /**
@@ -281,86 +228,11 @@ export async function getWritingCategories(publishedOnly = true): Promise<Writin
 }
 
 /**
- * Get a single writing post by slug
+ * Get a single writing post by slug (from DNS)
  */
-export function getWritingPost(slug: string): WritingPost | null {
-  const filePath = path.join(CONTENT_DIRS.writings, `${slug}.md`);
-  if (!fs.existsSync(filePath)) {
-    const mdxPath = path.join(CONTENT_DIRS.writings, `${slug}.mdx`);
-    if (!fs.existsSync(mdxPath)) return null;
-  }
-
-  try {
-    const content = fs.readFileSync(filePath, 'utf-8');
-    const { data, content: markdownContent } = matter(content);
-
-    return {
-      slug,
-      title: data.title || slug,
-      description: data.description,
-      category: data.category || 'general',
-      tags: data.tags || [],
-      date: data.date || new Date().toISOString(),
-      published: data.published !== false,
-      featured: data.featured,
-      readingTime: data.readingTime,
-      content: markdownContent,
-      order: data.order,
-    };
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Save gallery image metadata
- */
-export function saveGalleryImage(metadata: GalleryImage): void {
-  const metadataPath = path.join(CONTENT_DIRS.gallery, `${path.parse(metadata.filename).name}.json`);
-  fs.writeFileSync(metadataPath, JSON.stringify(metadata, null, 2));
-}
-
-/**
- * Save writing post
- */
-export function saveWritingPost(post: WritingPost): void {
-  const filePath = path.join(CONTENT_DIRS.writings, `${post.slug}.md`);
-  const frontmatter = {
-    title: post.title,
-    description: post.description,
-    category: post.category,
-    tags: post.tags,
-    date: post.date,
-    published: post.published,
-    featured: post.featured,
-    readingTime: post.readingTime,
-    order: post.order,
-  };
-
-  const content = matter.stringify(post.content, frontmatter);
-  fs.writeFileSync(filePath, content);
-}
-
-/**
- * Delete gallery image and metadata
- */
-export function deleteGalleryImage(filename: string): void {
-  const metadataPath = path.join(CONTENT_DIRS.gallery, `${path.parse(filename).name}.json`);
-  const imagePath = path.join(CONTENT_DIRS.publicGallery, filename);
-
-  if (fs.existsSync(metadataPath)) fs.unlinkSync(metadataPath);
-  if (fs.existsSync(imagePath)) fs.unlinkSync(imagePath);
-}
-
-/**
- * Delete writing post
- */
-export function deleteWritingPost(slug: string): void {
-  const mdPath = path.join(CONTENT_DIRS.writings, `${slug}.md`);
-  const mdxPath = path.join(CONTENT_DIRS.writings, `${slug}.mdx`);
-
-  if (fs.existsSync(mdPath)) fs.unlinkSync(mdPath);
-  if (fs.existsSync(mdxPath)) fs.unlinkSync(mdxPath);
+export async function getWritingPost(slug: string): Promise<WritingPost | null> {
+  const posts = await getWritingPosts();
+  return posts.find(p => p.slug === slug) ?? null;
 }
 
 /**
@@ -371,80 +243,4 @@ export function calculateReadingTime(content: string): string {
   const words = content.split(/\s+/).length;
   const minutes = Math.ceil(words / wordsPerMinute);
   return `${minutes} min read`;
-}
-
-/**
- * Update order for gallery images
- */
-export function updateGalleryImageOrder(filename: string, order: number): void {
-  const metadata = getGalleryImage(filename);
-  if (metadata) {
-    metadata.order = order;
-    saveGalleryImage(metadata);
-  }
-}
-
-/**
- * Update order for writing posts
- */
-export function updateWritingPostOrder(slug: string, order: number): void {
-  const post = getWritingPost(slug);
-  if (post) {
-    post.order = order;
-    saveWritingPost(post);
-  }
-}
-
-/**
- * Bulk update gallery image orders
- */
-export function bulkUpdateGalleryImageOrders(updates: { filename: string; order: number }[]): void {
-  for (const { filename, order } of updates) {
-    updateGalleryImageOrder(filename, order);
-  }
-}
-
-/**
- * Bulk update writing post orders
- */
-export function bulkUpdateWritingPostOrders(updates: { slug: string; order: number }[]): void {
-  for (const { slug, order } of updates) {
-    updateWritingPostOrder(slug, order);
-  }
-}
-
-/**
- * Fetch gallery images from the dns deployment when DNS_ENV is active.
- */
-export async function getGalleryImagesFromDns(): Promise<GalleryImage[] | null> {
-  if (!process.env.DNS_ENV || !process.env.DNS_DEPLOYMENT_URL) return null;
-  try {
-    const res = await fetch(`${process.env.DNS_DEPLOYMENT_URL}/api/public/gallery`, {
-      headers: { Accept: 'application/json' },
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (!data || !Array.isArray(data.images)) return null;
-    return data.images as GalleryImage[];
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Fetch writing posts from the dns deployment when DNS_ENV is active.
- */
-export async function getWritingPostsFromDns(): Promise<WritingPost[] | null> {
-  if (!process.env.DNS_ENV || !process.env.DNS_DEPLOYMENT_URL) return null;
-  try {
-    const res = await fetch(`${process.env.DNS_DEPLOYMENT_URL}/api/public/writings`, {
-      headers: { Accept: 'application/json' },
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (!data || !Array.isArray(data.posts)) return null;
-    return data.posts as WritingPost[];
-  } catch {
-    return null;
-  }
 }

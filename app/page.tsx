@@ -1,5 +1,5 @@
 import { getPublicRepos } from "@/lib/github";
-import { getGalleryImages, getGalleryImagesFromDns, getWritingPosts, getWritingPostsFromDns } from "@/lib/content";
+import { getGalleryImages, getWritingPosts } from "@/lib/content";
 import Link from "next/link";
 import AsciiWorkGrid from "@/components/AsciiWorkGrid";
 import SiteHeader from "@/components/SiteHeader";
@@ -12,10 +12,8 @@ import { xeh, xehTeam, xehProducts } from "@/lib/xeh";
 
 export default async function Home() {
   const repos = await getPublicRepos();
-  const dnsGallery = await getGalleryImagesFromDns();
-  const galleryImages = dnsGallery ?? (await getGalleryImages());
-  const dnsWritings = await getWritingPostsFromDns();
-  const writingPosts = dnsWritings ?? (await getWritingPosts(true));
+  const galleryImages = await getGalleryImages();
+  const writingPosts = await getWritingPosts(true);
 
   return (
     <>

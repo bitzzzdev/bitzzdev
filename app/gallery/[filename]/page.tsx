@@ -4,15 +4,10 @@ import Link from 'next/link';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import JsonLd from '@/components/JsonLd';
-import { getGalleryImage, getGalleryImages, getGalleryImagesFromDns } from '@/lib/content';
+import { getGalleryImage, getGalleryImages } from '@/lib/content';
 
 interface GalleryImagePageProps {
   params: Promise<{ filename: string }>;
-}
-
-async function resolveGalleryImages() {
-  const dnsGallery = await getGalleryImagesFromDns();
-  return dnsGallery ?? (await getGalleryImages());
 }
 
 export async function generateStaticParams() {
@@ -22,8 +17,8 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: GalleryImagePageProps): Promise<Metadata> {
   const { filename } = await params;
-  const images = await resolveGalleryImages();
-  const image = images.find(img => img.filename === filename) ?? getGalleryImage(filename);
+  const images = await getGalleryImages();
+  const image = images.find(img => img.filename === filename) ?? await getGalleryImage(filename);
 
   if (!image) {
     return { title: 'Not Found' };
@@ -52,8 +47,8 @@ export async function generateMetadata({ params }: GalleryImagePageProps): Promi
 
 export default async function GalleryImagePage({ params }: GalleryImagePageProps) {
   const { filename } = await params;
-  const images = await resolveGalleryImages();
-  const image = images.find(img => img.filename === filename) ?? getGalleryImage(filename);
+  const images = await getGalleryImages();
+  const image = images.find(img => img.filename === filename) ?? await getGalleryImage(filename);
 
   if (!image) {
     notFound();

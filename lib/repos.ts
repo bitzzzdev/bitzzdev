@@ -1,10 +1,17 @@
 // Unified repository data layer for bitz.is-a.dev/repos.
-// Prefers GitHub (bitzzdev) and falls back to GitLab (bitzzdev) when the
-// GitHub account is unavailable or returns no public repositories.
+// Mirror source and GitHub accounts are configured via environment variables:
+//   REPO_SOURCE=github|gitlab        preferred source (default: github)
+//   REPO_GITHUB_ACCOUNTS=bitzzdev bitzzzdev   space-separated GitHub accounts (default: bitzzdev)
+//   GITLAB_USER=bitzzdev             GitLab user/namespace (default: bitzzdev)
+// Change REPO_SOURCE at any time to switch the mirror.
 
-export const GITHUB_USER = "bitzzdev";
-export const GITLAB_USER = "bitzzdev";
-export const GITLAB_NAMESPACE = "bitzzdev";
+export const REPO_SOURCE: GitSource = (process.env.REPO_SOURCE as GitSource) ?? "github";
+export const GITHUB_ACCOUNTS: string[] = (process.env.REPO_GITHUB_ACCOUNTS ?? "bitzzdev")
+  .split(/\s+/)
+  .filter(Boolean);
+export const GITHUB_USER: string = GITHUB_ACCOUNTS[0];
+export const GITLAB_USER: string = process.env.GITLAB_USER ?? "bitzzdev";
+export const GITLAB_NAMESPACE: string = process.env.GITLAB_NAMESPACE ?? "bitzzdev";
 
 export type GitSource = "github" | "gitlab";
 
@@ -118,6 +125,19 @@ async function fetchJson(
   }
 }
 
+/* Try a GitHub API URL across all configured accounts; return first success. */
+async function fetchGithubJson(
+  urlForAccount: (account: string) => string
+): Promise<{ ok: boolean; status: number; body: unknown }> {
+  let last: { ok: boolean; status: number; body: unknown } = { ok: false, status: 0, body: null };
+  for (const account of GITHUB_ACCOUNTS) {
+    const result = await fetchJson(urlForAccount(account));
+    if (result.ok) return result;
+    last = result;
+  }
+  return last;
+}
+
 export function safePath(p: string): string {
   const cleaned = p.replace(/^\/+|\/+$/g, "");
   if (cleaned.split("/").some((seg) => seg === ".." || seg === "." || seg === "")) return "";
@@ -181,14 +201,14 @@ interface GithubApiRepo {
   topics?: string[];
 }
 
-function fromGithub(r: GithubApiRepo): RepoSummary {
+function fromGithub(r: GithubApiRepo, account: string): RepoSummary {
   return {
-    id: `github:${r.id}`,
+    id: `github:${account}:${r.id}`,
     name: r.name,
     description: r.description ?? "",
     webUrl: r.html_url,
-    cloneHttp: `https://github.com/${GITHUB_USER}/${r.name}.git`,
-    cloneSsh: `git@github.com:${GITHUB_USER}/${r.name}.git`,
+    cloneHttp: `https://github.com/${account}/${r.name}.git`,
+    cloneSsh: `git@github.com:${account}/${r.name}.git`,
     defaultBranch: r.default_branch || "main",
     topics: r.topics ?? [],
     language: r.language,
@@ -202,11 +222,18 @@ function fromGithub(r: GithubApiRepo): RepoSummary {
 }
 
 export async function listGithub(): Promise<RepoSummary[] | null> {
-  const { ok, body } = await fetchJson(
-    `https://api.github.com/users/${GITHUB_USER}/repos?per_page=100&sort=updated`
-  );
-  if (!ok || !Array.isArray(body) || body.length === 0) return null;
-  return (body as GithubApiRepo[]).map(fromGithub);
+  const all: RepoSummary[] = [];
+  let anyOk = false;
+  for (const account of GITHUB_ACCOUNTS) {
+    const { ok, body } = await fetchJson(
+      `https://api.github.com/users/${account}/repos?per_page=100&sort=updated`
+    );
+    if (!ok || !Array.isArray(body) || body.length === 0) continue;
+    anyOk = true;
+    all.push(...(body as GithubApiRepo[]).map((r) => fromGithub(r, account)));
+  }
+  if (!anyOk) return null;
+  return all;
 }
 
 /* GitLab                                                              */
@@ -264,15 +291,29 @@ export async function listGitlab(): Promise<RepoSummary[] | null> {
 /* Fallback orchestration                                              */
 
 export async function getAllRepos(): Promise<ReposListResult> {
-  const gh = await listGithub();
-  if (gh) {
-    gh.sort((a, b) => Date.parse(b.lastActivity) - Date.parse(a.lastActivity));
-    return { repos: gh, source: "github", githubOk: true, degraded: false };
-  }
-  const gl = await listGitlab();
-  if (gl && gl.length > 0) {
-    gl.sort((a, b) => Date.parse(b.lastActivity) - Date.parse(a.lastActivity));
-    return { repos: gl, source: "gitlab", githubOk: false, degraded: false };
+  const preferGitlab = REPO_SOURCE === "gitlab";
+  if (preferGitlab) {
+    const gl = await listGitlab();
+    if (gl && gl.length > 0) {
+      gl.sort((a, b) => Date.parse(b.lastActivity) - Date.parse(a.lastActivity));
+      return { repos: gl, source: "gitlab", githubOk: false, degraded: false };
+    }
+    const gh = await listGithub();
+    if (gh) {
+      gh.sort((a, b) => Date.parse(b.lastActivity) - Date.parse(a.lastActivity));
+      return { repos: gh, source: "github", githubOk: true, degraded: false };
+    }
+  } else {
+    const gh = await listGithub();
+    if (gh) {
+      gh.sort((a, b) => Date.parse(b.lastActivity) - Date.parse(a.lastActivity));
+      return { repos: gh, source: "github", githubOk: true, degraded: false };
+    }
+    const gl = await listGitlab();
+    if (gl && gl.length > 0) {
+      gl.sort((a, b) => Date.parse(b.lastActivity) - Date.parse(a.lastActivity));
+      return { repos: gl, source: "gitlab", githubOk: false, degraded: false };
+    }
   }
   const snapshot = [...REPO_FALLBACK_REPOS].sort(
     (a, b) => Date.parse(b.lastActivity) - Date.parse(a.lastActivity)
@@ -294,7 +335,9 @@ export async function getRepo(name: string): Promise<RepoSummary | null> {
 
 export async function getLanguages(source: GitSource, name: string): Promise<LanguageShare[]> {
   if (source === "github") {
-    const { ok, body } = await fetchJson(`https://api.github.com/repos/${GITHUB_USER}/${name}/languages`);
+    const { ok, body } = await fetchGithubJson(
+      (account) => `https://api.github.com/repos/${account}/${name}/languages`
+    );
     if (!ok || !body || typeof body !== "object") return [];
     const entries = Object.entries(body as Record<string, number>);
     const total = entries.reduce((sum, [, v]) => sum + v, 0);
@@ -324,10 +367,23 @@ export interface ReadmeResult {
 
 export async function getReadme(source: GitSource, name: string, ref: string): Promise<ReadmeResult | null> {
   for (const candidate of README_CANDIDATES) {
+    if (source === "github") {
+      for (const account of GITHUB_ACCOUNTS) {
+        const url = `https://raw.githubusercontent.com/${account}/${name}/${ref}/${candidate}`;
+        try {
+          const res = await fetch(url, fetchOpts());
+          if (!res.ok) continue;
+          const content = await res.text();
+          if (content.length === 0) continue;
+          return { name: candidate, content: content.slice(0, 400 * 1024) };
+        } catch {
+          continue;
+        }
+      }
+      continue;
+    }
     const url =
-      source === "github"
-        ? `https://raw.githubusercontent.com/${GITHUB_USER}/${name}/${ref}/${candidate}`
-        : `https://gitlab.com/api/v4/projects/${gitlabProjectId(name)}/repository/files/${encodeURIComponent(candidate)}/raw?ref=${encodeURIComponent(ref)}`;
+      `https://gitlab.com/api/v4/projects/${gitlabProjectId(name)}/repository/files/${encodeURIComponent(candidate)}/raw?ref=${encodeURIComponent(ref)}`;
     try {
       const res = await fetch(url, fetchOpts());
       if (!res.ok) continue;
@@ -352,9 +408,9 @@ export async function getTree(
   const dir = safePath(dirPath);
   if (source === "github") {
     const url = dir
-      ? `https://api.github.com/repos/${GITHUB_USER}/${name}/contents/${dir}?ref=${encodeURIComponent(ref)}`
-      : `https://api.github.com/repos/${GITHUB_USER}/${name}/contents/?ref=${encodeURIComponent(ref)}`;
-    const { ok, body } = await fetchJson(url);
+      ? (account: string) => `https://api.github.com/repos/${account}/${name}/contents/${dir}?ref=${encodeURIComponent(ref)}`
+      : (account: string) => `https://api.github.com/repos/${account}/${name}/contents/?ref=${encodeURIComponent(ref)}`;
+    const { ok, body } = await fetchGithubJson(url);
     if (!ok || !Array.isArray(body)) return null;
     return (body as Array<{ type: string; name: string; path: string; size?: number }>).map((e) => ({
       name: e.name,
@@ -401,8 +457,8 @@ export async function getFile(
   let encoded: string | null = null;
 
   if (source === "github") {
-    const { ok, body } = await fetchJson(
-      `https://api.github.com/repos/${GITHUB_USER}/${name}/contents/${filePathSafe}?ref=${encodeURIComponent(ref)}`
+    const { ok, body } = await fetchGithubJson(
+      (account) => `https://api.github.com/repos/${account}/${name}/contents/${filePathSafe}?ref=${encodeURIComponent(ref)}`
     );
     if (!ok || !body || typeof body !== "object" || Array.isArray(body)) return null;
     const b = body as { size?: number; content?: string; encoding?: string };
@@ -458,8 +514,8 @@ export async function getCommits(
   const per = 30;
   const p = Math.max(1, page);
   if (source === "github") {
-    const { ok, body } = await fetchJson(
-      `https://api.github.com/repos/${GITHUB_USER}/${name}/commits?sha=${encodeURIComponent(ref)}&per_page=${per + 1}&page=${p}`
+    const { ok, body } = await fetchGithubJson(
+      (account) => `https://api.github.com/repos/${account}/${name}/commits?sha=${encodeURIComponent(ref)}&per_page=${per + 1}&page=${p}`
     );
     if (!ok || !Array.isArray(body)) return { commits: [], hasMore: false, page: p };
     const list = (body as Array<{
@@ -502,8 +558,8 @@ export async function getCommits(
 
 export async function getBranches(source: GitSource, name: string): Promise<BranchEntry[]> {
   if (source === "github") {
-    const { ok, body } = await fetchJson(
-      `https://api.github.com/repos/${GITHUB_USER}/${name}/branches?per_page=100`
+    const { ok, body } = await fetchGithubJson(
+      (account) => `https://api.github.com/repos/${account}/${name}/branches?per_page=100`
     );
     if (!ok || !Array.isArray(body)) return [];
     return (body as Array<{ name: string }>).map((b) => ({ name: b.name, isDefault: false }));
@@ -520,8 +576,8 @@ export async function getBranches(source: GitSource, name: string): Promise<Bran
 
 export async function getTags(source: GitSource, name: string): Promise<TagEntry[]> {
   if (source === "github") {
-    const { ok, body } = await fetchJson(
-      `https://api.github.com/repos/${GITHUB_USER}/${name}/tags?per_page=100`
+    const { ok, body } = await fetchGithubJson(
+      (account) => `https://api.github.com/repos/${account}/${name}/tags?per_page=100`
     );
     if (!ok || !Array.isArray(body)) return [];
     return (body as Array<{ name: string }>).map((t) => ({ name: t.name }));

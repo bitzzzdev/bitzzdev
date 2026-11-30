@@ -1,0 +1,8 @@
+{
+  "branches": {
+    "dns": {
+      "domain": "dns.bitzdev.vercel.app",
+      "production": false
+    }
+  }
+}

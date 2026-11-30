@@ -159,6 +159,7 @@ export default function ReposExplorer({ repos, topics, source, githubOk, degrade
                 </span>
                 {repo.archived && <span className="repo-card__flag">archived</span>}
                 {repo.fork && <span className="repo-card__flag">fork</span>}
+                {repo.source === "gitlab" && <span className="repo-card__flag repo-card__flag--gitlab">gitlab only</span>}
               </div>
             </Link>
           ))}

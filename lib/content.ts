@@ -115,7 +115,6 @@ async function fetchGalleryFromDns(): Promise<GalleryImage[] | null> {
   try {
     const res = await fetch(`${process.env.DNS_DEPLOYMENT_URL}/api/public/gallery`, {
       headers: { Accept: 'application/json' },
-      next: { revalidate: 300 },
     });
     if (!res.ok) return null;
     const data = await res.json();
@@ -274,7 +273,6 @@ async function fetchWritingsFromDns(): Promise<WritingPost[] | null> {
   try {
     const res = await fetch(`${process.env.DNS_DEPLOYMENT_URL}/api/public/writings`, {
       headers: { Accept: 'application/json' },
-      next: { revalidate: 300 },
     });
     if (!res.ok) return null;
     const data = await res.json();

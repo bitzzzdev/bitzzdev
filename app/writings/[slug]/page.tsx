@@ -13,7 +13,7 @@ interface WritingPostPageProps {
 }
 
 export async function generateStaticParams() {
-  const posts = getWritingPosts();
+  const posts = await getWritingPosts();
   return posts.map(post => ({ slug: post.slug }));
 }
 
@@ -62,7 +62,7 @@ export default async function WritingPostPage({ params }: WritingPostPageProps) 
     notFound();
   }
 
-  const allPosts = getWritingPosts();
+  const allPosts = await getWritingPosts();
   const currentIndex = allPosts.findIndex(p => p.slug === slug);
   const prevPost = currentIndex > 0 ? allPosts[currentIndex - 1] : null;
   const nextPost = currentIndex < allPosts.length - 1 ? allPosts[currentIndex + 1] : null;

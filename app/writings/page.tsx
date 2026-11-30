@@ -23,9 +23,9 @@ export const metadata: Metadata = {
   },
 }
 
-export default function WritingsPage() {
-  const posts = getWritingPosts();
-  const categories = getWritingCategories();
+export default async function WritingsPage() {
+  const posts = await getWritingPosts();
+  const categories = await getWritingCategories();
 
   const jsonLd = {
     '@context': 'https://schema.org',

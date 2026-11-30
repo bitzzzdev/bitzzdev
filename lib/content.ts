@@ -108,9 +108,34 @@ export function reorderTags(tagNames: string[]): void {
 }
 
 /**
+ * Fetch gallery images from the dns deployment when DNS_ENV is active.
+ */
+async function fetchGalleryFromDns(): Promise<GalleryImage[] | null> {
+  if (!process.env.DNS_ENV || !process.env.DNS_DEPLOYMENT_URL) return null;
+  try {
+    const res = await fetch(`${process.env.DNS_DEPLOYMENT_URL}/api/public/gallery`, {
+      headers: { Accept: 'application/json' },
+      next: { revalidate: 300 },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data || !Array.isArray(data.images)) return null;
+    return data.images as GalleryImage[];
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Read all gallery images with metadata
  */
 export async function getGalleryImages(): Promise<GalleryImage[]> {
+  // When DNS_ENV is active, fetch gallery from the dns deployment
+  const dnsImages = await fetchGalleryFromDns();
+  if (dnsImages && dnsImages.length > 0) {
+    return dnsImages;
+  }
+
   // Use Google Drive if configured and enabled
   if (process.env.USE_GOOGLE_DRIVE === 'true' && process.env.GOOGLE_DRIVE_GALLERY_FOLDER_ID) {
     try {
@@ -201,9 +226,9 @@ export function getGalleryImage(filename: string): GalleryImage | null {
 }
 
 /**
- * Read all writing posts
+ * Read all writing posts (local files only - used by dashboard API)
  */
-export function getWritingPosts(publishedOnly = true): WritingPost[] {
+export function getWritingPostsLocal(publishedOnly = true): WritingPost[] {
   const writingsDir = CONTENT_DIRS.writings;
   if (!fs.existsSync(writingsDir)) return [];
 
@@ -242,26 +267,60 @@ export function getWritingPosts(publishedOnly = true): WritingPost[] {
 }
 
 /**
+ * Fetch writing posts from the dns deployment when DNS_ENV is active.
+ */
+async function fetchWritingsFromDns(): Promise<WritingPost[] | null> {
+  if (!process.env.DNS_ENV || !process.env.DNS_DEPLOYMENT_URL) return null;
+  try {
+    const res = await fetch(`${process.env.DNS_DEPLOYMENT_URL}/api/public/writings`, {
+      headers: { Accept: 'application/json' },
+      next: { revalidate: 300 },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data || !Array.isArray(data.posts)) return null;
+    return data.posts as WritingPost[];
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Read all writing posts (DNS-aware - fetches from dns deployment when DNS_ENV is active)
+ */
+export async function getWritingPosts(publishedOnly = true): Promise<WritingPost[]> {
+  // When DNS_ENV is active, fetch writings from the dns deployment
+  const dnsPosts = await fetchWritingsFromDns();
+  if (dnsPosts && dnsPosts.length > 0) {
+    return publishedOnly ? dnsPosts.filter(p => p.published) : dnsPosts;
+  }
+
+  return getWritingPostsLocal(publishedOnly);
+}
+
+/**
  * Get writing posts by tag
  */
-export function getWritingPostsByTag(tag: string, publishedOnly = true): WritingPost[] {
+export async function getWritingPostsByTag(tag: string, publishedOnly = true): Promise<WritingPost[]> {
   if (tag === 'all') return getWritingPosts(publishedOnly);
-  return getWritingPosts(publishedOnly).filter(p => p.tags.map(t => t.toLowerCase()).includes(tag.toLowerCase()));
+  const posts = await getWritingPosts(publishedOnly);
+  return posts.filter(p => p.tags.map(t => t.toLowerCase()).includes(tag.toLowerCase()));
 }
 
 /**
  * Get writing posts by category
  */
-export function getWritingPostsByCategory(category: string, publishedOnly = true): WritingPost[] {
+export async function getWritingPostsByCategory(category: string, publishedOnly = true): Promise<WritingPost[]> {
   if (category === 'all') return getWritingPosts(publishedOnly);
-  return getWritingPosts(publishedOnly).filter(p => p.category.toLowerCase() === category.toLowerCase());
+  const posts = await getWritingPosts(publishedOnly);
+  return posts.filter(p => p.category.toLowerCase() === category.toLowerCase());
 }
 
 /**
  * Get all writing categories with counts
  */
-export function getWritingCategories(publishedOnly = true): WritingCategory[] {
-  const posts = getWritingPosts(publishedOnly);
+export async function getWritingCategories(publishedOnly = true): Promise<WritingCategory[]> {
+  const posts = await getWritingPosts(publishedOnly);
   const categoryMap = new Map<string, { count: number; order: number }>();
 
   for (const post of posts) {

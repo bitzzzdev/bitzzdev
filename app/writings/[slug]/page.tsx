@@ -6,7 +6,7 @@ import remarkGfm from 'remark-gfm';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import JsonLd from '@/components/JsonLd';
-import { getWritingPost, getWritingPosts } from '@/lib/content';
+import { getWritingPost, getWritingPosts, getWritingPostsFromDns } from '@/lib/content';
 
 interface WritingPostPageProps {
   params: Promise<{ slug: string }>;
@@ -62,7 +62,8 @@ export default async function WritingPostPage({ params }: WritingPostPageProps) 
     notFound();
   }
 
-  const allPosts = await getWritingPosts();
+  const dnsWritings = await getWritingPostsFromDns();
+  const allPosts = dnsWritings ?? (await getWritingPosts());
   const currentIndex = allPosts.findIndex(p => p.slug === slug);
   const prevPost = currentIndex > 0 ? allPosts[currentIndex - 1] : null;
   const nextPost = currentIndex < allPosts.length - 1 ? allPosts[currentIndex + 1] : null;

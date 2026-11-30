@@ -412,3 +412,39 @@ export function bulkUpdateWritingPostOrders(updates: { slug: string; order: numb
     updateWritingPostOrder(slug, order);
   }
 }
+
+/**
+ * Fetch gallery images from the dns deployment when DNS_ENV is active.
+ */
+export async function getGalleryImagesFromDns(): Promise<GalleryImage[] | null> {
+  if (!process.env.DNS_ENV || !process.env.DNS_DEPLOYMENT_URL) return null;
+  try {
+    const res = await fetch(`${process.env.DNS_DEPLOYMENT_URL}/api/public/gallery`, {
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data || !Array.isArray(data.images)) return null;
+    return data.images as GalleryImage[];
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Fetch writing posts from the dns deployment when DNS_ENV is active.
+ */
+export async function getWritingPostsFromDns(): Promise<WritingPost[] | null> {
+  if (!process.env.DNS_ENV || !process.env.DNS_DEPLOYMENT_URL) return null;
+  try {
+    const res = await fetch(`${process.env.DNS_DEPLOYMENT_URL}/api/public/writings`, {
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data || !Array.isArray(data.posts)) return null;
+    return data.posts as WritingPost[];
+  } catch {
+    return null;
+  }
+}

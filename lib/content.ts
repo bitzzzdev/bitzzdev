@@ -111,8 +111,8 @@ export function reorderTags(tagNames: string[]): void {
  * Read all gallery images with metadata (local files only)
  */
 export async function getGalleryImages(): Promise<GalleryImage[]> {
-  // Use Google Drive if configured and enabled
-  if (process.env.USE_GOOGLE_DRIVE === 'true' && process.env.GOOGLE_DRIVE_GALLERY_FOLDER_ID) {
+  // Use Google Drive if configured and enabled (skip when DNS_ENV is active)
+  if (process.env.DNS_ENV !== 'true' && process.env.USE_GOOGLE_DRIVE === 'true' && process.env.GOOGLE_DRIVE_GALLERY_FOLDER_ID) {
     try {
       const driveImages = await fetchGalleryImages();
       if (driveImages && driveImages.length > 0) {

@@ -2398,7 +2398,8 @@ body {
   color: var(--text);
 }
 
-.gallery-image-article { max-width: 900px; margin: 0 auto; }
+.gallery-image-article { margin: 0; }
+.gallery-image-main { max-width: 900px; width: 100%; height: auto; display: block; }
 
 .gallery-image-header {
   margin-bottom: 24px;
@@ -2547,7 +2548,7 @@ body {
   gap: 12px;
 }
 
-.writing-article { max-width: 800px; margin: 0 auto; }
+.writing-article { margin: 0; }
 
 .writing-header {
   margin-bottom: 32px;

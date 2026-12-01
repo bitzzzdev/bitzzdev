@@ -127,11 +127,29 @@ export default async function GalleryImagePage({ params }: GalleryImagePageProps
               </header>
 
               <figure className="gallery-image-figure">
-                <img
-                  src={dnsUrl(image.url) || `/gallery/${filename}`}
-                  alt={image.title}
-                  className="gallery-image-main"
-                />
+                <div className="gallery-image-wrapper">
+                  <button
+                    className="gallery-image-zoom"
+                    aria-label="View image in fullscreen"
+                    onClick={() => {
+                      const figure = document.querySelector('.gallery-image-figure');
+                      if (figure) {
+                        if (!document.fullscreenElement) {
+                          figure.requestFullscreen();
+                        } else {
+                          document.exitFullscreen();
+                        }
+                      }
+                    }}
+                  >
+                    {document.fullscreenElement ? '✕' : '⛶'}
+                  </button>
+                  <img
+                    src={dnsUrl(image.url) || `/gallery/${filename}`}
+                    alt={image.title}
+                    className="gallery-image-main"
+                  />
+                </div>
               </figure>
             </article>
           </div>

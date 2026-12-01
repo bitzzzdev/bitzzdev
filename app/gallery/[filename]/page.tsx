@@ -129,14 +129,7 @@ export default async function GalleryImagePage({ params }: GalleryImagePageProps
                 </div>
               </header>
 
-              <GalleryImageZoom
-                imageUrl={imageUrl}
-                alt={image.title}
-                title={image.title}
-                description={image.description}
-                date={image.date}
-                tags={image.tags}
-              />
+              <GalleryImageZoom imageUrl={imageUrl} alt={image.title} />
             </article>
           </div>
         </section>

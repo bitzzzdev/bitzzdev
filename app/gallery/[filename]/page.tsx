@@ -100,12 +100,12 @@ export default async function GalleryImagePage({ params }: GalleryImagePageProps
               </Link>
               <div className="gallery-pager">
                 {prevImage && (
-                  <Link href={`/gallery/${prevImage.filename}`} className="gallery-prev" aria-label={`Previous: ${prevImage.title}`}>
+                  <Link href={`/gallery/${prevImage.filename}`} className="gallery-prev" aria-label={`Previous: ${prevImage.title}`} prefetch>
                     ← Prev
                   </Link>
                 )}
                 {nextImage && (
-                  <Link href={`/gallery/${nextImage.filename}`} className="gallery-next" aria-label={`Next: ${nextImage.title}`}>
+                  <Link href={`/gallery/${nextImage.filename}`} className="gallery-next" aria-label={`Next: ${nextImage.title}`} prefetch>
                     Next →
                   </Link>
                 )}

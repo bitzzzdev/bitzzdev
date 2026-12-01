@@ -102,6 +102,7 @@ export default async function GalleryPage() {
                       href={`/gallery/${img.filename}`}
                       className="gallery-link"
                       aria-label={`View ${img.title}`}
+                      prefetch
                     >
                       <img
                         src={dnsUrl(img.url) || `/gallery/${img.filename}`}

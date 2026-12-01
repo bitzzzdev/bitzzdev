@@ -37,6 +37,8 @@ export interface ReposListResult {
   repos: RepoSummary[];
   source: GitSource;
   githubOk: boolean;
+  /** GitHub accounts that responded successfully (for per-account status dots) */
+  githubLiveAccounts: string[];
   /** true when both APIs were unavailable and the cached snapshot is served */
   degraded: boolean;
 }
@@ -184,6 +186,11 @@ export function archiveUrl(source: GitSource, name: string, ref: string): string
     : `https://gitlab.com/${GITLAB_NAMESPACE}/${name}/-/archive/${ref}/${name}-${ref}.tar.gz`;
 }
 
+interface GithubResult {
+  repos: RepoSummary[] | null;
+  liveAccounts: string[];
+}
+
 /* GitHub                                                              */
 
 interface GithubApiRepo {
@@ -221,19 +228,19 @@ function fromGithub(r: GithubApiRepo, account: string): RepoSummary {
   };
 }
 
-export async function listGithub(): Promise<RepoSummary[] | null> {
+export async function listGithub(): Promise<GithubResult> {
   const all: RepoSummary[] = [];
-  let anyOk = false;
+  const liveAccounts: string[] = [];
   for (const account of GITHUB_ACCOUNTS) {
     const { ok, body } = await fetchJson(
       `https://api.github.com/users/${account}/repos?per_page=100&sort=updated`
     );
     if (!ok || !Array.isArray(body) || body.length === 0) continue;
-    anyOk = true;
+    liveAccounts.push(account);
     all.push(...(body as GithubApiRepo[]).map((r) => fromGithub(r, account)));
   }
-  if (!anyOk) return null;
-  return all;
+  if (liveAccounts.length === 0) return { repos: null, liveAccounts: [] };
+  return { repos: all, liveAccounts };
 }
 
 /* GitLab                                                              */
@@ -296,29 +303,41 @@ export async function getAllRepos(): Promise<ReposListResult> {
     const gl = await listGitlab();
     if (gl && gl.length > 0) {
       gl.sort((a, b) => Date.parse(b.lastActivity) - Date.parse(a.lastActivity));
-      return { repos: gl, source: "gitlab", githubOk: false, degraded: false };
+      return { repos: gl, source: "gitlab", githubOk: false, githubLiveAccounts: [], degraded: false };
     }
     const gh = await listGithub();
-    if (gh) {
-      gh.sort((a, b) => Date.parse(b.lastActivity) - Date.parse(a.lastActivity));
-      return { repos: gh, source: "github", githubOk: true, degraded: false };
+    if (gh && gh.repos) {
+      gh.repos.sort((a, b) => Date.parse(b.lastActivity) - Date.parse(a.lastActivity));
+      return {
+        repos: gh.repos,
+        source: "github",
+        githubOk: true,
+        githubLiveAccounts: gh.liveAccounts,
+        degraded: false,
+      };
     }
   } else {
     const gh = await listGithub();
-    if (gh) {
-      gh.sort((a, b) => Date.parse(b.lastActivity) - Date.parse(a.lastActivity));
-      return { repos: gh, source: "github", githubOk: true, degraded: false };
+    if (gh && gh.repos) {
+      gh.repos.sort((a, b) => Date.parse(b.lastActivity) - Date.parse(a.lastActivity));
+      return {
+        repos: gh.repos,
+        source: "github",
+        githubOk: true,
+        githubLiveAccounts: gh.liveAccounts,
+        degraded: false,
+      };
     }
     const gl = await listGitlab();
     if (gl && gl.length > 0) {
       gl.sort((a, b) => Date.parse(b.lastActivity) - Date.parse(a.lastActivity));
-      return { repos: gl, source: "gitlab", githubOk: false, degraded: false };
+      return { repos: gl, source: "gitlab", githubOk: false, githubLiveAccounts: [], degraded: false };
     }
   }
   const snapshot = [...REPO_FALLBACK_REPOS].sort(
     (a, b) => Date.parse(b.lastActivity) - Date.parse(a.lastActivity)
   );
-  return { repos: snapshot, source: "gitlab", githubOk: false, degraded: true };
+  return { repos: snapshot, source: "gitlab", githubOk: false, githubLiveAccounts: [], degraded: true };
 }
 
 export async function getRepo(name: string): Promise<RepoSummary | null> {

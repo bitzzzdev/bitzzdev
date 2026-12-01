@@ -77,7 +77,7 @@ export default async function GalleryPage() {
                   <button
                     key={cat.name}
                     className="gallery-category"
-                    data-category={cat.name}
+                    data-category={cat.name.toLowerCase()}
                   >
                     {cat.name} ({cat.count})
                   </button>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getAllRepos, allTopics, nowMs, GITHUB_ACCOUNTS } from "@/lib/repos";
+import { getAllRepos, allTopics, nowMs, GITHUB_ACCOUNTS, GITHUB_USER } from "@/lib/repos";
 import ReposExplorer from "@/components/ReposExplorer";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";

@@ -1,8 +1,8 @@
 import { Metadata } from 'next';
-import Link from 'next/link';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import JsonLd from '@/components/JsonLd';
+import GalleryGrid from '@/components/GalleryGrid';
 import { getGalleryImages, getGalleryCategories } from '@/lib/content';
 
 export const metadata: Metadata = {
@@ -65,89 +65,13 @@ export default async function GalleryPage() {
               </p>
             </div>
 
-            {categories.length > 0 && (
-              <div className="gallery-categories" aria-label="Filter by category">
-                <button
-                  className="gallery-category active"
-                  data-category="all"
-                >
-                  All ({images.length})
-                </button>
-                {categories.map((cat) => (
-                  <button
-                    key={cat.name}
-                    className="gallery-category"
-                    data-category={cat.name}
-                  >
-                    {cat.name} ({cat.count})
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {images.length === 0 ? (
-              <div className="gallery-empty">
-                <p>No images yet.</p>
-              </div>
-            ) : (
-              <div className="gallery-grid" role="list">
-                {images.map((img) => (
-                  <figure
-                    key={img.filename}
-                    className="gallery-item"
-                    data-category={img.category.toLowerCase()}
-                    role="listitem"
-                  >
-                    <a
-                      href={`/gallery/${img.filename}`}
-                      className="gallery-link"
-                      aria-label={`View ${img.title}`}
-                    >
-                      <img
-                        src={img.url || `/gallery/${img.filename}`}
-                        alt={img.title}
-                        loading="lazy"
-                        className="gallery-image"
-                      />
-                      <figcaption className="gallery-caption">
-                        <span className="gallery-title">{img.title}</span>
-                        {img.description && <span className="gallery-desc">{img.description}</span>}
-                        <span className="gallery-meta">
-                          <span className="gallery-category-tag">{img.category}</span>
-                          <time dateTime={img.date}>{new Date(img.date).toLocaleDateString()}</time>
-                        </span>
-                      </figcaption>
-                    </a>
-                  </figure>
-                ))}
-              </div>
-            )}
+            <GalleryGrid images={images} categories={categories} />
           </div>
         </section>
       </main>
 
       <SiteFooter />
 
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `
-            (function() {
-              const buttons = document.querySelectorAll('.gallery-category');
-              const items = document.querySelectorAll('.gallery-item');
-              function filterCategory(activeCategory) {
-                buttons.forEach(btn => btn.classList.toggle('active', btn.dataset.category === activeCategory));
-                items.forEach(item => {
-                  const cat = item.dataset.category;
-                  item.style.display = (activeCategory === 'all' || cat === activeCategory) ? 'block' : 'none';
-                });
-              }
-              buttons.forEach(btn => {
-                btn.addEventListener('click', () => filterCategory(btn.dataset.category));
-              });
-            })();
-          `,
-        }}
-      />
     </>
   );
 }

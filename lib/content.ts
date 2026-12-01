@@ -236,6 +236,15 @@ export async function getWritingPost(slug: string): Promise<WritingPost | null> 
 }
 
 /**
+ * Normalize DNS gallery URL for serving from main portfolio public directory.
+ * DNS API returns /portfolio/gallery/filename; main portfolio serves at /gallery/filename.
+ */
+export function dnsUrl(url: string | undefined): string {
+  if (!url) return ''
+  return url.replace(/^\/portfolio\/gallery\//, '/gallery/')
+}
+
+/**
  * Calculate reading time from markdown content
  */
 export function calculateReadingTime(content: string): string {

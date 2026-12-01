@@ -4,7 +4,8 @@ import Link from 'next/link';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import JsonLd from '@/components/JsonLd';
-import { getGalleryImage, getGalleryImages } from '@/lib/content';
+import GalleryImageZoom from '@/components/GalleryImageZoom';
+import { getGalleryImage, getGalleryImages, dnsUrl } from '@/lib/content';
 
 interface GalleryImagePageProps {
   params: Promise<{ filename: string }>;
@@ -82,6 +83,8 @@ export default async function GalleryImagePage({ params }: GalleryImagePageProps
     ],
   };
 
+  const imageUrl = dnsUrl(image.url) || `/gallery/${filename}`;
+
   return (
     <>
       <div className="rails" aria-hidden="true" />
@@ -97,12 +100,12 @@ export default async function GalleryImagePage({ params }: GalleryImagePageProps
               </Link>
               <div className="gallery-pager">
                 {prevImage && (
-                  <Link href={`/gallery/${prevImage.filename}`} className="gallery-prev" aria-label={`Previous: ${prevImage.title}`}>
+                  <Link href={`/gallery/${prevImage.filename}`} className="gallery-prev" aria-label={`Previous: ${prevImage.title}`} prefetch>
                     ← Prev
                   </Link>
                 )}
                 {nextImage && (
-                  <Link href={`/gallery/${nextImage.filename}`} className="gallery-next" aria-label={`Next: ${nextImage.title}`}>
+                  <Link href={`/gallery/${nextImage.filename}`} className="gallery-next" aria-label={`Next: ${nextImage.title}`} prefetch>
                     Next →
                   </Link>
                 )}
@@ -126,13 +129,7 @@ export default async function GalleryImagePage({ params }: GalleryImagePageProps
                 </div>
               </header>
 
-              <figure className="gallery-image-figure">
-                <img
-                  src={image.url || `/gallery/${filename}`}
-                  alt={image.title}
-                  className="gallery-image-main"
-                />
-              </figure>
+              <GalleryImageZoom imageUrl={imageUrl} alt={image.title} />
             </article>
           </div>
         </section>

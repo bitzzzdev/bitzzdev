@@ -1389,6 +1389,7 @@ body {
   border-radius: 6px;
   margin-right: 6px;
   margin-bottom: 6px;
+  font-family: var(--font-mono);
 }
 
 .repo-tag--more { color: var(--text-50); }
@@ -2266,6 +2267,7 @@ body {
   background: var(--bg-elevated);
   border: 1px solid var(--border-faint);
   font-size: 12.5px;
+  font-family: var(--font-mono);
   color: var(--text-70);
   cursor: pointer;
   transition: all 0.2s;
@@ -2313,6 +2315,8 @@ body {
   display: block;
   text-decoration: none;
   color: var(--text);
+  z-index: 2;
+  cursor: pointer;
 }
 
 .gallery-image {
@@ -2375,6 +2379,7 @@ body {
   border: 1px solid var(--border-faint);
   padding: 1px 8px;
   text-transform: capitalize;
+  font-family: var(--font-mono);
 }
 
 .gallery-empty,
@@ -2491,6 +2496,14 @@ body {
   width: 100%;
   height: auto;
   display: block;
+  cursor: pointer;
+}
+
+.gallery-image-wrapper {
+  position: relative;
+  display: inline-block;
+  max-width: 900px;
+  width: 100%;
 }
 
 /* ============================================================

@@ -1,5 +1,5 @@
 import { getPublicRepos } from "@/lib/github";
-import { getGalleryImages, getWritingPosts } from "@/lib/content";
+import { getGalleryImages, getWritingPosts, dnsUrl } from "@/lib/content";
 import Link from "next/link";
 import AsciiWorkGrid from "@/components/AsciiWorkGrid";
 import SiteHeader from "@/components/SiteHeader";
@@ -137,9 +137,9 @@ export default async function Home() {
               </div>
               <div className="am-gallery-preview">
                 {galleryImages.slice(0, 3).map((image) => (
-                  <Link key={image.filename} href={image.url || `/gallery/${image.filename}`} className="am-gallery-item">
+                  <Link key={image.filename} href={dnsUrl(image.url) || `/gallery/${image.filename}`} className="am-gallery-item">
                     <img 
-                      src={image.url || `/gallery/${image.filename}`} 
+                      src={dnsUrl(image.url) || `/gallery/${image.filename}`} 
                       alt={image.title} 
                       loading="lazy"
                     />

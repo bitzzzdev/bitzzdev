@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 
 interface GalleryImageZoomProps {
   imageUrl: string;
@@ -13,6 +13,13 @@ interface GalleryImageZoomProps {
 
 export default function GalleryImageZoom({ imageUrl, alt, title, description, date, tags }: GalleryImageZoomProps) {
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  // Reset fullscreen state when image changes
+  const prevImageUrl = useRef(imageUrl);
+  if (prevImageUrl.current !== imageUrl) {
+    prevImageUrl.current = imageUrl;
+    setIsFullscreen(false);
+  }
 
   return (
     <figure className="gallery-image-figure">

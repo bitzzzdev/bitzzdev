@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { dnsUrl } from '@/lib/content';
+import { dnsUrl } from '@/lib/dns-url';
 
 interface GalleryImageProps {
   filename: string;

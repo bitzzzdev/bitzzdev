@@ -98,7 +98,7 @@ export default async function GalleryPage() {
                     data-category={img.category.toLowerCase()}
                     role="listitem"
                   >
-                    <a
+                    <Link
                       href={`/gallery/${img.filename}`}
                       className="gallery-link"
                       aria-label={`View ${img.title}`}
@@ -118,7 +118,7 @@ export default async function GalleryPage() {
                           <time dateTime={img.date}>{new Date(img.date).toLocaleDateString()}</time>
                         </span>
                       </figcaption>
-                    </a>
+                    </Link>
                   </figure>
                 ))}
               </div>

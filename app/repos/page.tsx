@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getAllRepos, allTopics, nowMs } from "@/lib/repos";
+import { getAllRepos, allTopics, nowMs, GITHUB_ACCOUNTS } from "@/lib/repos";
 import ReposExplorer from "@/components/ReposExplorer";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ReposPage() {
-  const { repos, source, githubOk, degraded } = await getAllRepos();
+  const { repos, source, githubOk, githubLiveAccounts, degraded } = await getAllRepos();
   const topics = allTopics(repos);
   const now = nowMs();
 
@@ -90,13 +90,26 @@ export default async function ReposPage() {
                 README, commits, branches, and tags right here.
               </p>
               <div className="repos-source-links">
-                <span className="repos-source-item">
-                  <span className={`repos-dot${githubOk ? " is-live" : ""}`} aria-hidden="true" />
-                  <a href="https://github.com/bitzzdev" target="_blank" rel="noreferrer">
-                    github.com/bitzzdev
-                  </a>
-                  {!githubOk && <span className="repos-source-state">flagged, using gitlab mirror</span>}
-                </span>
+                {GITHUB_ACCOUNTS.map((account) => (
+                  <span
+                    key={account}
+                    className="repos-source-item"
+                  >
+                    <span
+                      className={`repos-dot${githubLiveAccounts.includes(account) ? " is-live" : ""}`}
+                      aria-hidden="true"
+                    />
+                    <a href={`https://github.com/${account}`} target="_blank" rel="noreferrer">
+                      github.com/{account}
+                    </a>
+                    {!githubLiveAccounts.includes(account) && githubOk && (
+                      <span className="repos-source-state">not live</span>
+                    )}
+                    {!githubOk && account === GITHUB_USER && (
+                      <span className="repos-source-state">flagged, using gitlab mirror</span>
+                    )}
+                  </span>
+                ))}
                 <span className="repos-source-item">
                   <span className={`repos-dot is-live`} aria-hidden="true" />
                   <a href="https://gitlab.com/bitzzdev" target="_blank" rel="noreferrer">

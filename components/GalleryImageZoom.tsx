@@ -1,0 +1,52 @@
+"use client";
+
+import { useState } from 'react';
+
+interface GalleryImageZoomProps {
+  imageUrl: string;
+  alt: string;
+  title: string;
+  description: string | undefined;
+  date: string;
+  tags: string[];
+}
+
+export default function GalleryImageZoom({ imageUrl, alt, title, description, date, tags }: GalleryImageZoomProps) {
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  return (
+    <figure className="gallery-image-figure">
+      <div className={`gallery-image-wrapper ${isFullscreen ? 'is-fullscreen' : ''}`}>
+        <button
+          className={`gallery-image-zoom ${isFullscreen ? 'is-fullscreen' : ''}`}
+          aria-label={isFullscreen ? 'Exit fullscreen' : 'View image in fullscreen'}
+          onClick={() => setIsFullscreen(!isFullscreen)}
+        >
+          {isFullscreen ? '✕' : '⛶'}
+        </button>
+        <img
+          src={imageUrl}
+          alt={alt}
+          className={`gallery-image-main ${isFullscreen ? 'is-fullscreen' : ''}`}
+        />
+      </div>
+
+      {isFullscreen && (
+        <div className="gallery-fullscreen-meta">
+          <h2 className="gallery-fullscreen-title">{title}</h2>
+          {description && <p className="gallery-fullscreen-desc">{description}</p>}
+          <div className="gallery-fullscreen-meta-row">
+            <time dateTime={date}>{new Date(date).toLocaleDateString()}</time>
+            {tags.length > 0 && (
+              <div className="gallery-fullscreen-tags">
+                {tags.map(tag => (
+                  <span key={tag} className="repo-tag">{tag}</span>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </figure>
+  );
+}

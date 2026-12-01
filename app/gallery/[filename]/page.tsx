@@ -5,6 +5,7 @@ import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import JsonLd from '@/components/JsonLd';
 import { getGalleryImage, getGalleryImages, dnsUrl } from '@/lib/content';
+import { useState } from 'react';
 
 interface GalleryImagePageProps {
   params: Promise<{ filename: string }>;
@@ -57,6 +58,7 @@ export default async function GalleryImagePage({ params }: GalleryImagePageProps
   const currentIndex = images.findIndex(img => img.filename === filename);
   const prevImage = currentIndex > 0 ? images[currentIndex - 1] : null;
   const nextImage = currentIndex < images.length - 1 ? images[currentIndex + 1] : null;
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -127,30 +129,38 @@ export default async function GalleryImagePage({ params }: GalleryImagePageProps
               </header>
 
               <figure className="gallery-image-figure">
-                <div className="gallery-image-wrapper">
+                <div className={`gallery-image-wrapper ${isFullscreen ? 'is-fullscreen' : ''}`}>
                   <button
-                    className="gallery-image-zoom"
-                    aria-label="View image in fullscreen"
-                    onClick={() => {
-                      const figure = document.querySelector('.gallery-image-figure');
-                      if (figure) {
-                        if (!document.fullscreenElement) {
-                          figure.requestFullscreen();
-                        } else {
-                          document.exitFullscreen();
-                        }
-                      }
-                    }}
+                    className={`gallery-image-zoom ${isFullscreen ? 'is-fullscreen' : ''}`}
+                    aria-label={isFullscreen ? 'Exit fullscreen' : 'View image in fullscreen'}
+                    onClick={() => setIsFullscreen(!isFullscreen)}
                   >
-                    {document.fullscreenElement ? '✕' : '⛶'}
+                    {isFullscreen ? '✕' : '⛶'}
                   </button>
                   <img
                     src={dnsUrl(image.url) || `/gallery/${filename}`}
                     alt={image.title}
-                    className="gallery-image-main"
+                    className={`gallery-image-main ${isFullscreen ? 'is-fullscreen' : ''}`}
                   />
                 </div>
               </figure>
+
+              {isFullscreen && (
+                <div className="gallery-fullscreen-meta">
+                  <h2 className="gallery-fullscreen-title">{image.title}</h2>
+                  {image.description && <p className="gallery-fullscreen-desc">{image.description}</p>}
+                  <div className="gallery-fullscreen-meta-row">
+                    <time dateTime={image.date}>{new Date(image.date).toLocaleDateString()}</time>
+                    {image.tags.length > 0 && (
+                      <div className="gallery-fullscreen-tags">
+                        {image.tags.map(tag => (
+                          <span key={tag} className="repo-tag">{tag}</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
             </article>
           </div>
         </section>

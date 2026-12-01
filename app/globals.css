@@ -2497,6 +2497,54 @@ body {
   display: block;
 }
 
+.gallery-image-wrapper {
+  position: relative;
+  display: inline-block;
+  max-width: 900px;
+  width: 100%;
+}
+
+.gallery-image-zoom {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--border-faint);
+  background: rgba(4, 4, 6, 0.85);
+  color: var(--text);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+  transition: all 0.2s;
+}
+
+.gallery-image-zoom:hover {
+  background: var(--bg-elevated);
+  border-color: var(--text-50);
+}
+
+.gallery-image-main:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  object-fit: contain;
+  background: #040406;
+}
+
+.gallery-image-wrapper:fullscreen {
+  width: 100vw;
+  height: 100vh;
+}
+
+.gallery-image-zoom:fullscreen {
+  display: none;
+}
+
 /* ============================================================
    WRITINGS
    ============================================================ */

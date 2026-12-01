@@ -4,7 +4,7 @@ import Link from 'next/link';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import JsonLd from '@/components/JsonLd';
-import { getGalleryImage, getGalleryImages } from '@/lib/content';
+import { getGalleryImage, getGalleryImages, dnsUrl } from '@/lib/content';
 
 interface GalleryImagePageProps {
   params: Promise<{ filename: string }>;
@@ -128,7 +128,7 @@ export default async function GalleryImagePage({ params }: GalleryImagePageProps
 
               <figure className="gallery-image-figure">
                 <img
-                  src={image.url || `/gallery/${filename}`}
+                  src={dnsUrl(image.url) || `/gallery/${filename}`}
                   alt={image.title}
                   className="gallery-image-main"
                 />

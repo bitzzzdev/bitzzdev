@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 
 interface GalleryImageZoomProps {
   imageUrl: string;
@@ -16,10 +16,12 @@ export default function GalleryImageZoom({ imageUrl, alt, title, description, da
 
   // Reset fullscreen state when image changes
   const prevImageUrl = useRef(imageUrl);
-  if (prevImageUrl.current !== imageUrl) {
-    prevImageUrl.current = imageUrl;
-    setIsFullscreen(false);
-  }
+  useEffect(() => {
+    if (prevImageUrl.current !== imageUrl) {
+      prevImageUrl.current = imageUrl;
+      setIsFullscreen(false);
+    }
+  }, [imageUrl]);
 
   return (
     <figure className="gallery-image-figure">
@@ -39,18 +41,34 @@ export default function GalleryImageZoom({ imageUrl, alt, title, description, da
       </div>
 
       {isFullscreen && (
-        <div className="gallery-fullscreen-meta">
-          <h2 className="gallery-fullscreen-title">{title}</h2>
-          {description && <p className="gallery-fullscreen-desc">{description}</p>}
-          <div className="gallery-fullscreen-meta-row">
-            <time dateTime={date}>{new Date(date).toLocaleDateString()}</time>
-            {tags.length > 0 && (
-              <div className="gallery-fullscreen-tags">
-                {tags.map(tag => (
-                  <span key={tag} className="repo-tag">{tag}</span>
-                ))}
+        <div className="gallery-fullscreen-overlay">
+          <button
+            className="gallery-fullscreen-close"
+            onClick={() => setIsFullscreen(false)}
+            aria-label="Exit fullscreen"
+          >
+            ✕
+          </button>
+          <div className="gallery-fullscreen-content">
+            <img
+              src={imageUrl}
+              alt={alt}
+              className="gallery-fullscreen-image"
+            />
+            <div className="gallery-fullscreen-meta">
+              <h2 className="gallery-fullscreen-title">{title}</h2>
+              {description && <p className="gallery-fullscreen-desc">{description}</p>}
+              <div className="gallery-fullscreen-meta-row">
+                <time dateTime={date}>{new Date(date).toLocaleDateString()}</time>
+                {tags.length > 0 && (
+                  <div className="gallery-fullscreen-tags">
+                    {tags.map(tag => (
+                      <span key={tag} className="repo-tag">{tag}</span>
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
         </div>
       )}

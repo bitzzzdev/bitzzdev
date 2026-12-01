@@ -16,6 +16,8 @@ import {
   formatBytes,
   nowMs,
   archiveUrl,
+  GITHUB_USER,
+  GITLAB_NAMESPACE,
   type GitSource,
 } from "@/lib/repos";
 import SiteHeader from "@/components/SiteHeader";
@@ -112,8 +114,8 @@ export default async function RepoDetailPage({ params, searchParams }: PageParam
         description: repo.description || undefined,
         url: canonical,
         codeRepository: [
-          `https://github.com/bitzzdev/${repo.name}`,
-          `https://gitlab.com/bitzzdev/${repo.name}`,
+          `https://github.com/${GITHUB_USER}/${repo.name}`,
+          `https://gitlab.com/${GITLAB_NAMESPACE}/${repo.name}`,
         ],
         programmingLanguage: languages[0]?.name,
         keywords: repo.topics.length > 0 ? repo.topics.join(", ") : undefined,
@@ -200,8 +202,8 @@ export default async function RepoDetailPage({ params, searchParams }: PageParam
                   className="repo-action-btn"
                   href={
                     otherSource === "gitlab"
-                      ? `https://gitlab.com/bitzzdev/${repo.name}`
-                      : `https://github.com/bitzzdev/${repo.name}`
+                      ? `https://gitlab.com/${GITLAB_NAMESPACE}/${repo.name}`
+                      : `https://github.com/${GITHUB_USER}/${repo.name}`
                   }
                   target="_blank"
                   rel="noreferrer"

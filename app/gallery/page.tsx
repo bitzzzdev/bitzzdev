@@ -3,7 +3,7 @@ import Link from 'next/link';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import JsonLd from '@/components/JsonLd';
-import { getGalleryImages, getGalleryCategories } from '@/lib/content';
+import { getGalleryImages, getGalleryCategories, dnsUrl } from '@/lib/content';
 
 export const metadata: Metadata = {
   title: 'Gallery | Dev Borah',
@@ -104,7 +104,7 @@ export default async function GalleryPage() {
                       aria-label={`View ${img.title}`}
                     >
                       <img
-                        src={img.url || `/gallery/${img.filename}`}
+                        src={dnsUrl(img.url) || `/gallery/${img.filename}`}
                         alt={img.title}
                         loading="lazy"
                         className="gallery-image"

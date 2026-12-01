@@ -1389,6 +1389,7 @@ body {
   border-radius: 6px;
   margin-right: 6px;
   margin-bottom: 6px;
+  font-family: var(--font-mono);
 }
 
 .repo-tag--more { color: var(--text-50); }
@@ -2313,6 +2314,8 @@ body {
   display: block;
   text-decoration: none;
   color: var(--text);
+  z-index: 2;
+  cursor: pointer;
 }
 
 .gallery-image {
@@ -2375,6 +2378,7 @@ body {
   border: 1px solid var(--border-faint);
   padding: 1px 8px;
   text-transform: capitalize;
+  font-family: var(--font-mono);
 }
 
 .gallery-empty,

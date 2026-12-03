@@ -1,19 +1,19 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 export default function DashLoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [callbackUrl, setCallbackUrl] = useState('/dash');
 
-  useEffect(() => {
+  const getCallbackUrl = () => {
     if (typeof window !== 'undefined') {
-      setCallbackUrl(new URLSearchParams(window.location.search).get('callback') || '/dash');
+      return new URLSearchParams(window.location.search).get('callback') || '/dash';
     }
-  }, []);
+    return '/dash';
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,7 +27,7 @@ export default function DashLoginPage() {
         body: JSON.stringify({
           email,
           password,
-          callbackUrl,
+          callbackUrl: getCallbackUrl(),
         }),
       });
 
@@ -39,7 +39,7 @@ export default function DashLoginPage() {
         return;
       }
 
-      window.location.href = callbackUrl;
+      window.location.href = getCallbackUrl();
     } catch {
       setError('Network error. Please try again.');
       setLoading(false);

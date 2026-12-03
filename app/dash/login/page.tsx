@@ -7,8 +7,13 @@ export default function DashLoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [callbackUrl, setCallbackUrl] = useState('/dash');
 
-  const callbackUrl = new URLSearchParams(window.location.search).get('callback') || '/dash';
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setCallbackUrl(new URLSearchParams(window.location.search).get('callback') || '/dash');
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

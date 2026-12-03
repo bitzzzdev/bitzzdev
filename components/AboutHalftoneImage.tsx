@@ -19,7 +19,7 @@ export default function AboutHalftoneImage() {
         */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="https://ipfhkjeedqyo2rxr.public.blob.vercel-storage.com/me.png"
+          src="https://ipfhkjeedqyo2rxr.public.blob.vercel-storage.com/me.jpg"
           alt="Dev Borah (Bitupan Borah), Software and Web Developer"
           width={480}
           height={480}
@@ -37,7 +37,7 @@ export default function AboutHalftoneImage() {
         />
         <div style={{ position: "relative", zIndex: 1, width: "100%", height: "100%" }}>
           <HalftoneReveal
-            src="https://ipfhkjeedqyo2rxr.public.blob.vercel-storage.com/me.png"
+            src="https://ipfhkjeedqyo2rxr.public.blob.vercel-storage.com/me.jpg"
             mode="mono"
             shape="dot"
             cellSize={6}

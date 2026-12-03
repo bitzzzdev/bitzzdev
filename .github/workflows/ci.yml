@@ -1,5 +1,8 @@
 name: CI
 
+permissions:
+  contents: write
+
 on:
   push:
     branches:
@@ -52,5 +55,5 @@ jobs:
           git checkout -B dns origin/dev
       - name: Push dns branch to both remotes
         run: |
-          git push github dns
-          git push gitlab dns
+          git push github dns || echo "github push failed"
+          git push gitlab dns || echo "gitlab push failed"

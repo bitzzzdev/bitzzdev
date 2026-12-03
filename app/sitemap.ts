@@ -65,11 +65,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.5,
       images: [
-        {
-          url: `https://bitz.is-a.dev/gallery/${img.filename}`,
-          title: `${img.title} — photography by Dev Borah`,
-          caption: img.description || `${img.title} — photography by Dev Borah`,
-        },
+        `https://bitz.is-a.dev/gallery/${img.filename}`,
       ],
     }));
 

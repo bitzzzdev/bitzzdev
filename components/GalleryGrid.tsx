@@ -75,7 +75,7 @@ export default function GalleryGrid({ images, categories }: GalleryGridProps) {
               >
                 <img
                   src={dnsUrl(img.url) || `/gallery/${img.filename}`}
-                  alt={img.title}
+                  alt={`${img.title} — photography by Dev Borah`}
                   loading="lazy"
                   className="gallery-image"
                 />

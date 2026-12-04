@@ -372,6 +372,38 @@ export default function DashPage() {
   const hiddenImages = galleryImages.filter(img => img.hidden);
   const allCategories = getAllCategories();
 
+  const inputStyle = {
+    padding: '0.6rem',
+    background: 'rgba(255,255,255,0.04)',
+    border: '1px solid rgba(255,255,255,0.12)',
+    borderRadius: '8px',
+    color: '#fff',
+    fontSize: '0.85rem',
+    fontFamily: 'inherit',
+    width: '100%',
+    boxSizing: 'border-box',
+  };
+
+  const labelStyle = {
+    fontSize: '0.8rem',
+    fontWeight: '500',
+    color: '#aaa',
+    marginBottom: '0.4rem',
+    display: 'block',
+  };
+
+  const btnStyle = {
+    padding: '0.75rem 1.5rem',
+    background: '#fff',
+    color: '#0a0a0f',
+    border: 'none',
+    borderRadius: '8px',
+    fontSize: '0.85rem',
+    fontWeight: '600',
+    cursor: 'pointer',
+    transition: 'all 0.2s',
+  };
+
   return (
     <div
       style={{
@@ -492,7 +524,7 @@ export default function DashPage() {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(2, 1fr)',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
               gap: '1rem',
             }}
           >
@@ -568,77 +600,52 @@ export default function DashPage() {
           <form onSubmit={handleGalleryUpload}
             style={{
               display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
+              gridTemplateColumns: '1fr',
               gap: '1rem',
-              alignItems: 'end',
             }}
           >
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Image file</label>
+              <label style={labelStyle}>Image file</label>
               <input
                 type="file"
                 accept="image/*"
                 required
                 onChange={(e) => setGFile(e.target.files?.[0] || null)}
                 style={{
-                  padding: '0.6rem',
-                  background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  borderRadius: '8px',
-                  color: '#fff',
-                  fontSize: '0.85rem',
+                  ...inputStyle,
                   cursor: 'pointer',
                 }}
               />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Title</label>
+              <label style={labelStyle}>Title</label>
               <input
                 type="text"
                 required
                 value={gTitle}
                 onChange={(e) => setGTitle(e.target.value)}
                 placeholder="e.g. Nature sunset"
-                style={{
-                  padding: '0.6rem',
-                  background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  borderRadius: '8px',
-                  color: '#fff',
-                  fontSize: '0.85rem',
-                }}
+                style={inputStyle}
               />
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', gridColumn: 'span 2' }}>
-              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Description</label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <label style={labelStyle}>Description</label>
               <input
                 type="text"
                 value={gDesc}
                 onChange={(e) => setGDesc(e.target.value)}
                 placeholder="Optional description"
-                style={{
-                  padding: '0.6rem',
-                  background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  borderRadius: '8px',
-                  color: '#fff',
-                  fontSize: '0.85rem',
-                }}
+                style={inputStyle}
               />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Category</label>
+              <label style={labelStyle}>Category</label>
               <select
                 required
                 value={gCategory}
                 onChange={(e) => setGCategory(e.target.value)}
                 style={{
-                  padding: '0.6rem',
-                  background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  borderRadius: '8px',
-                  color: '#fff',
-                  fontSize: '0.85rem',
+                  ...inputStyle,
                   cursor: 'pointer',
                   appearance: 'none',
                   paddingRight: '2rem',
@@ -650,51 +657,29 @@ export default function DashPage() {
               </select>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Tags (comma separated)</label>
+              <label style={labelStyle}>Tags (comma separated)</label>
               <input
                 type="text"
                 value={gTags}
                 onChange={(e) => setGTags(e.target.value)}
                 placeholder="e.g. sunset, landscape"
-                style={{
-                  padding: '0.6rem',
-                  background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  borderRadius: '8px',
-                  color: '#fff',
-                  fontSize: '0.85rem',
-                }}
+                style={inputStyle}
               />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Date</label>
+              <label style={labelStyle}>Date</label>
               <input
                 type="datetime-local"
                 value={gDate}
                 onChange={(e) => setGDate(e.target.value)}
-                style={{
-                  padding: '0.6rem',
-                  background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  borderRadius: '8px',
-                  color: '#fff',
-                  fontSize: '0.85rem',
-                }}
+                style={inputStyle}
               />
             </div>
             <button
               type="submit"
               style={{
-                gridColumn: 'span 2',
-                padding: '0.75rem 1.5rem',
-                background: '#fff',
-                color: '#0a0a0f',
-                border: 'none',
-                borderRadius: '8px',
-                fontSize: '0.85rem',
-                fontWeight: '600',
-                cursor: 'pointer',
-                transition: 'all 0.2s',
+                ...btnStyle,
+                width: '100%',
               }}
               onMouseEnter={(e) => { (e.target as HTMLElement).style.opacity = '0.9'; }}
               onMouseLeave={(e) => { (e.target as HTMLElement).style.opacity = '1'; }}
@@ -729,13 +714,12 @@ export default function DashPage() {
           <form onSubmit={handleWritingUpload}
             style={{
               display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
+              gridTemplateColumns: '1fr',
               gap: '1rem',
-              alignItems: 'end',
             }}
           >
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>MD file (optional)</label>
+              <label style={labelStyle}>MD file (optional)</label>
               <input
                 type="file"
                 accept=".md"
@@ -744,12 +728,7 @@ export default function DashPage() {
                   if (f) handleMdFileChange(f);
                 }}
                 style={{
-                  padding: '0.6rem',
-                  background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  borderRadius: '8px',
-                  color: '#fff',
-                  fontSize: '0.85rem',
+                  ...inputStyle,
                   cursor: 'pointer',
                 }}
               />
@@ -760,70 +739,44 @@ export default function DashPage() {
               )}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Slug</label>
+              <label style={labelStyle}>Slug</label>
               <input
                 type="text"
                 required
                 value={wSlug}
                 onChange={(e) => setWSlug(e.target.value)}
                 placeholder="e.g. my-post"
-                style={{
-                  padding: '0.6rem',
-                  background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  borderRadius: '8px',
-                  color: '#fff',
-                  fontSize: '0.85rem',
-                }}
+                style={inputStyle}
               />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Title</label>
+              <label style={labelStyle}>Title</label>
               <input
                 type="text"
                 required
                 value={wTitle}
                 onChange={(e) => setWTitle(e.target.value)}
-                style={{
-                  padding: '0.6rem',
-                  background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  borderRadius: '8px',
-                  color: '#fff',
-                  fontSize: '0.85rem',
-                }}
+                style={inputStyle}
               />
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', gridColumn: 'span 2' }}>
-              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Description</label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <label style={labelStyle}>Description</label>
               <input
                 type="text"
                 value={wDesc}
                 onChange={(e) => setWDesc(e.target.value)}
                 placeholder="Optional description"
-                style={{
-                  padding: '0.6rem',
-                  background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  borderRadius: '8px',
-                  color: '#fff',
-                  fontSize: '0.85rem',
-                }}
+                style={inputStyle}
               />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Category</label>
+              <label style={labelStyle}>Category</label>
               <select
                 required
                 value={wCategory}
                 onChange={(e) => setWCategory(e.target.value)}
                 style={{
-                  padding: '0.6rem',
-                  background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  borderRadius: '8px',
-                  color: '#fff',
-                  fontSize: '0.85rem',
+                  ...inputStyle,
                   cursor: 'pointer',
                   appearance: 'none',
                   paddingRight: '2rem',
@@ -835,36 +788,22 @@ export default function DashPage() {
               </select>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Tags (comma separated)</label>
+              <label style={labelStyle}>Tags (comma separated)</label>
               <input
                 type="text"
                 value={wTags}
                 onChange={(e) => setWTags(e.target.value)}
                 placeholder="e.g. journal, thoughts"
-                style={{
-                  padding: '0.6rem',
-                  background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  borderRadius: '8px',
-                  color: '#fff',
-                  fontSize: '0.85rem',
-                }}
+                style={inputStyle}
               />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Date</label>
+              <label style={labelStyle}>Date</label>
               <input
                 type="datetime-local"
                 value={wDate}
                 onChange={(e) => setWDate(e.target.value)}
-                style={{
-                  padding: '0.6rem',
-                  background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  borderRadius: '8px',
-                  color: '#fff',
-                  fontSize: '0.85rem',
-                }}
+                style={inputStyle}
               />
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
@@ -876,40 +815,24 @@ export default function DashPage() {
               />
               <label style={{ marginBottom: '0', fontSize: '0.85rem', color: '#ccc' }}>Published</label>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', gridColumn: 'span 2' }}>
-              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Content</label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <label style={labelStyle}>Content</label>
               <textarea
                 required
                 value={wContent}
                 onChange={(e) => setWContent(e.target.value)}
                 placeholder="Write your post content here..."
                 style={{
+                  ...inputStyle,
                   width: '100%',
                   minHeight: '160px',
                   resize: 'vertical',
-                  background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  borderRadius: '8px',
-                  color: '#fff',
-                  fontSize: '0.85rem',
-                  fontFamily: 'inherit',
                 }}
               />
             </div>
             <button
               type="submit"
-              style={{
-                gridColumn: 'span 2',
-                padding: '0.75rem 1.5rem',
-                background: '#fff',
-                color: '#0a0a0f',
-                border: 'none',
-                borderRadius: '8px',
-                fontSize: '0.85rem',
-                fontWeight: '600',
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-              }}
+              style={{ ...btnStyle, width: '100%' }}
               onMouseEnter={(e) => { (e.target as HTMLElement).style.opacity = '0.9'; }}
               onMouseLeave={(e) => { (e.target as HTMLElement).style.opacity = '1'; }}
             >
@@ -945,6 +868,7 @@ export default function DashPage() {
               display: 'flex',
               gap: '0.5rem',
               alignItems: 'center',
+              maxWidth: '400px',
             }}
           >
             <input
@@ -954,26 +878,15 @@ export default function DashPage() {
               onChange={(e) => setNewCategory(e.target.value)}
               placeholder="e.g. architecture"
               style={{
-                padding: '0.6rem',
-                background: 'rgba(255,255,255,0.04)',
-                border: '1px solid rgba(255,255,255,0.12)',
-                borderRadius: '8px',
-                color: '#fff',
-                fontSize: '0.85rem',
+                ...inputStyle,
                 flex: 1,
               }}
             />
             <button
               type="submit"
               style={{
-                padding: '0.6rem 1rem',
-                background: '#fff',
-                color: '#0a0a0f',
-                border: 'none',
-                borderRadius: '8px',
-                fontSize: '0.85rem',
-                fontWeight: '600',
-                cursor: 'pointer',
+                ...btnStyle,
+                width: 'auto',
               }}
             >
               Add Category
@@ -1026,7 +939,7 @@ export default function DashPage() {
                 letterSpacing: '0.08em',
               }}
             >
-              Writings
+              Writings ({writings.length})
             </h2>
             <div
               style={{
@@ -1047,7 +960,7 @@ export default function DashPage() {
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <span style={{ fontSize: '0.85rem' }}>{w.title}</span>
+                    <span style={{ fontSize: '0.85rem', fontWeight: w.hidden ? '500' : '600' }}>{w.title}</span>
                     <span style={{ fontSize: '0.7rem', color: '#666', background: 'rgba(255,255,255,0.1)', padding: '0.1rem 0.4rem', borderRadius: '4px' }}>{w.category}</span>
                   </div>
                   <button
@@ -1066,6 +979,11 @@ export default function DashPage() {
                   </button>
                 </div>
               ))}
+              {hiddenWritings.length > 0 && (
+                <div style={{ fontSize: '0.7rem', color: '#666', marginTop: '0.5rem' }}>
+                  {hiddenWritings.length} hidden writing(s) - click &quot;Unhide&quot; to restore
+                </div>
+              )}
             </div>
           </section>
         )}
@@ -1112,7 +1030,7 @@ export default function DashPage() {
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <span style={{ fontSize: '0.85rem' }}>{img.title}</span>
+                    <span style={{ fontSize: '0.85rem', fontWeight: img.hidden ? '500' : '600' }}>{img.title}</span>
                     <span style={{ fontSize: '0.7rem', color: '#666', background: 'rgba(255,255,255,0.1)', padding: '0.1rem 0.4rem', borderRadius: '4px' }}>{img.category}</span>
                   </div>
                   <button
@@ -1131,6 +1049,11 @@ export default function DashPage() {
                   </button>
                 </div>
               ))}
+              {hiddenImages.length > 0 && (
+                <div style={{ fontSize: '0.7rem', color: '#666', marginTop: '0.5rem' }}>
+                  {hiddenImages.length} hidden image(s) - click &quot;Unhide&quot; to restore
+                </div>
+              )}
             </div>
           </section>
         )}
@@ -1161,45 +1084,76 @@ export default function DashPage() {
             Commit all changes and push to remotes.
           </p>
           <form onSubmit={handleGitPush}>
-            <div style={{ marginBottom: '1rem' }}>
-              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa', marginBottom: '0.5rem', display: 'block' }}>Commit message</label>
+            <div
+              style={{
+                marginBottom: '1rem',
+              }}
+            >
+              <label
+                style={labelStyle}
+              >
+                Commit message
+              </label>
               <input
                 type="text"
                 required
                 value={pushMsg}
                 onChange={(e) => setPushMsg(e.target.value)}
                 placeholder="e.g. feat: add new gallery images"
-                style={{
-                  padding: '0.6rem',
-                  background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  borderRadius: '8px',
-                  color: '#fff',
-                  fontSize: '0.85rem',
-                }}
+                style={inputStyle}
               />
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
-              <input type="checkbox" checked={pushGithub} onChange={(e) => setPushGithub(e.target.checked)} style={{ width: 'auto' }} />
-              <label style={{ marginBottom: '0', fontSize: '0.85rem', color: '#ccc' }}>Push to GitHub</label>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                marginBottom: '1rem',
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={pushGithub}
+                onChange={(e) => setPushGithub(e.target.checked)}
+                style={{ width: 'auto' }}
+              />
+              <label
+                style={{
+                  marginBottom: '0',
+                  fontSize: '0.85rem',
+                  color: '#ccc',
+                }}
+              >
+                Push to GitHub
+              </label>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
-              <input type="checkbox" checked={pushGitlab} onChange={(e) => setPushGitlab(e.target.checked)} style={{ width: 'auto' }} />
-              <label style={{ marginBottom: '0', fontSize: '0.85rem', color: '#ccc' }}>Push to GitLab</label>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                marginBottom: '1rem',
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={pushGitlab}
+                onChange={(e) => setPushGitlab(e.target.checked)}
+                style={{ width: 'auto' }}
+              />
+              <label
+                style={{
+                  marginBottom: '0',
+                  fontSize: '0.85rem',
+                  color: '#ccc',
+                }}
+              >
+                Push to GitLab
+              </label>
             </div>
             <button
               type="submit"
-              style={{
-                padding: '0.75rem 1.5rem',
-                background: '#fff',
-                color: '#0a0a0f',
-                border: 'none',
-                borderRadius: '8px',
-                fontSize: '0.85rem',
-                fontWeight: '600',
-                cursor: 'pointer',
-                marginRight: '0.5rem',
-              }}
+              style={{ ...btnStyle, width: 'auto' }}
             >
               Commit and Push
             </button>
@@ -1243,17 +1197,81 @@ export default function DashPage() {
           >
             File Syntax Reference
           </h2>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', padding: '1rem' }}>
-              <h3 style={{ fontSize: '0.75rem', fontWeight: '600', marginBottom: '0.75rem', color: '#8b5cf6', textTransform: 'uppercase', letterSpacing: '0.05em' }}>MD File Syntax</h3>
-              <pre style={{ margin: 0, padding: '0.75rem', background: '#000', borderRadius: '6px', fontSize: '0.7rem', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', color: '#e8e8e8', overflow: 'auto' }}>
-{MD_SYNTAX}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: '1rem',
+            }}
+          >
+            <div
+              style={{
+                background: 'rgba(255,255,255,0.03)',
+                border: '1px solid rgba(255,255,255,0.08)',
+                borderRadius: '8px',
+                padding: '1rem',
+              }}
+            >
+              <h3
+                style={{
+                  fontSize: '0.75rem',
+                  fontWeight: '600',
+                  marginBottom: '0.75rem',
+                  color: '#8b5cf6',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                }}
+              >
+                MD File Syntax
+              </h3>
+              <pre
+                style={{
+                  margin: 0,
+                  padding: '0.75rem',
+                  background: '#000',
+                  borderRadius: '6px',
+                  fontSize: '0.7rem',
+                  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                  color: '#e8e8e8',
+                  overflow: 'auto',
+                }}
+              >
+{MD_SYNTAX.replace(/"/g, '&quot;')}
               </pre>
             </div>
-            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', padding: '1rem' }}>
-              <h3 style={{ fontSize: '0.75rem', fontWeight: '600', marginBottom: '0.75rem', color: '#06b6d4', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Gallery JSON Metadata</h3>
-              <pre style={{ margin: 0, padding: '0.75rem', background: '#000', borderRadius: '6px', fontSize: '0.7rem', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', color: '#e8e8e8', overflow: 'auto' }}>
-{JSON_SYNTAX}
+            <div
+              style={{
+                background: 'rgba(255,255,255,0.03)',
+                border: '1px solid rgba(255,255,255,0.08)',
+                borderRadius: '8px',
+                padding: '1rem',
+              }}
+            >
+              <h3
+                style={{
+                  fontSize: '0.75rem',
+                  fontWeight: '600',
+                  marginBottom: '0.75rem',
+                  color: '#06b6d4',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                }}
+              >
+                Gallery JSON Metadata
+              </h3>
+              <pre
+                style={{
+                  margin: 0,
+                  padding: '0.75rem',
+                  background: '#000',
+                  borderRadius: '6px',
+                  fontSize: '0.7rem',
+                  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                  color: '#e8e8e8',
+                  overflow: 'auto',
+                }}
+              >
+{JSON_SYNTAX.replace(/"/g, '&quot;')}
               </pre>
             </div>
           </div>

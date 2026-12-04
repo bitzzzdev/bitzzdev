@@ -381,7 +381,6 @@ export default function DashPage() {
     fontSize: '0.85rem',
     fontFamily: 'inherit',
     width: '100%',
-    boxSizing: 'border-box',
   };
 
   const labelStyle = {

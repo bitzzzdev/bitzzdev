@@ -1,5 +1,8 @@
 name: CI
 
+permissions:
+  contents: write
+
 on:
   push:
     branches:
@@ -7,6 +10,7 @@ on:
       - ascii
       - preview
       - dev
+      - dns
   pull_request:
     branches:
       - main
@@ -28,3 +32,28 @@ jobs:
         run: npm ci
       - name: Build
         run: npm run build
+
+  deploy-dns:
+    needs: build
+    if: github.ref == 'refs/heads/dev' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+      - name: Set up remotes with PAT
+        run: |
+          git remote add github "https://x-access-token:${{ github.token }}@github.com/bitzzzdev/bitzzdev.git" 2>/dev/null || git remote set-url github "https://x-access-token:${{ github.token }}@github.com/bitzzzdev/bitzzdev.git"
+          git remote add gitlab "https://oauth2:${{ secrets.GITLAB_PAT }}@gitlab.com/bitzzdev/bitzzdev.git" 2>/dev/null || git remote set-url gitlab "https://oauth2:${{ secrets.GITLAB_PAT }}@gitlab.com/bitzzdev/bitzzdev.git"
+      - name: Create or update dns branch from dev
+        run: |
+          git fetch origin
+          git checkout -B dns origin/dev
+      - name: Push dns branch to both remotes
+        run: |
+          git push github dns || echo "github push failed"
+          git push gitlab dns || echo "gitlab push failed"

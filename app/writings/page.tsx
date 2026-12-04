@@ -27,6 +27,8 @@ export default async function WritingsPage() {
   const posts = await getWritingPosts();
   const categories = await getWritingCategories();
 
+  const visiblePosts = posts.filter(p => !p.hidden && !p.slug.startsWith('.'));
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -35,7 +37,7 @@ export default async function WritingsPage() {
         '@id': 'https://bitz.is-a.dev/writings#blog',
         name: 'Writings',
         description: 'Technical writings, project postmortems, engineering notes, and thoughts on software development.',
-        blogPosts: posts.map(post => ({
+        blogPosts: visiblePosts.map(post => ({
           '@type': 'BlogPosting',
           '@id': `https://bitz.is-a.dev/writings/${post.slug}#post`,
           headline: post.title,
@@ -69,7 +71,7 @@ export default async function WritingsPage() {
               <h1 className="am-h2" id="writings-heading">Writings</h1>
               <p className="am-desc">
                 Technical writings, project postmortems, engineering notes, and thoughts on software development.
-                {posts.length} posts across {categories.length} categories.
+                {visiblePosts.length} posts across {categories.length} categories.
               </p>
             </div>
 
@@ -79,7 +81,7 @@ export default async function WritingsPage() {
                   className="writings-category active"
                   data-category="all"
                 >
-                  All ({posts.length})
+                  All ({visiblePosts.length})
                 </button>
                 {categories.map((cat) => (
                   <button
@@ -93,13 +95,13 @@ export default async function WritingsPage() {
               </div>
             )}
 
-            {posts.length === 0 ? (
+            {visiblePosts.length === 0 ? (
               <div className="writings-empty">
                 <p>No writings yet.</p>
               </div>
             ) : (
               <div className="writings-grid">
-                {posts.map((post) => (
+                {visiblePosts.map((post) => (
                   <article
                     key={post.slug}
                     className="writing-card"

@@ -50,7 +50,7 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 - Reordered featured projects to highlight DEVos, quickShelf, devSubstrate, devLauncher, bitzdots, and oha.
 - Synchronized Schema.org creator and knowsAbout graph to reflect new projects and Rust competency.
 - Replaced em dashes and legacy punctuation in documentation with human-writing standards.
-- The portrait image (`me.png`, 1.8 MB) is now served from the free Vercel Blob CDN instead of the git repository, shrinking clone size and bandwidth on every build.
+- The portrait image (`me.jpg`) is now served from the free Vercel Blob CDN instead of the git repository, shrinking clone size and bandwidth on every build.
 - Every query-parameter variant of a repository page (`?tab=`, `?path=`, `?ref=`, `?page=`) declares the same `rel=canonical` to its base URL, so search engines consolidate ranking signals on the canonical page instead of indexing duplicates; parameters also never reach the Open Graph image.
 
 ### Fixed

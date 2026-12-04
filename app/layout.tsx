@@ -36,7 +36,7 @@ const CANONICAL_URL = "https://bitz.is-a.dev";
 
 // Portrait is hosted on the free Vercel Blob CDN instead of the git repo
 // (https://vercel.com/docs/vercel-blob). Keep in sync with AboutHalftoneImage.
-const PORTRAIT_URL = "https://ipfhkjeedqyo2rxr.public.blob.vercel-storage.com/me.png";
+const PORTRAIT_URL = "https://ipfhkjeedqyo2rxr.public.blob.vercel-storage.com/me.jpg";
 
 // Structured Data (JSON-LD) graph conforming to Schema.org standards
 const personJsonLd = {

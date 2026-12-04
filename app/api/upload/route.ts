@@ -4,6 +4,7 @@ import { saveGalleryImage, saveWritingPost, getTagConfig, upsertTagConfig, ALLOW
 import { calculateReadingTime } from '@/lib/content';
 import path from 'path';
 import fs from 'fs';
+import crypto from 'crypto';
 import { CONTENT_DIRS } from '@/lib/content-types';
 
 // Use Vercel Blob in production, local filesystem in development
@@ -54,7 +55,6 @@ export function verifyBlobWebhookSignature(
 ): boolean {
   if (!publicKey) return false;
   try {
-    const crypto = await import('crypto');
     const hmac = crypto.createHmac('sha256', publicKey);
     hmac.update(payload);
     return hmac.digest('hex') === signature;

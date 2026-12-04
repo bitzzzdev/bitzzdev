@@ -62,13 +62,12 @@ export async function POST(request: NextRequest) {
       .setExpirationTime('24h')
       .sign(JWT_SECRET);
 
-    // Set cookie
+    // Set cookie (session-only: expires when browser tab closes)
     const response = NextResponse.json({ success: true, callbackUrl: callbackUrl || '/' });
     response.cookies.set('auth-token', token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
-      maxAge: 60 * 60 * 24,
       path: '/',
     });
 

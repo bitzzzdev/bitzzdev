@@ -24,11 +24,6 @@ interface WritingPost {
   hidden?: boolean;
 }
 
-interface CategoryItem {
-  name: string;
-  count?: number;
-}
-
 const DEFAULT_CATEGORIES = ['nature', 'personal', 'college', 'landscape', 'photography'];
 
 const MD_SYNTAX = `---
@@ -371,10 +366,10 @@ export default function DashPage() {
     return null;
   }
 
-  const hiddenWritings = writings.filter(w => w.hidden);
   const visibleWritings = writings.filter(w => !w.hidden);
-  const hiddenImages = galleryImages.filter(img => img.hidden);
+  const hiddenWritings = writings.filter(w => w.hidden);
   const visibleImages = galleryImages.filter(img => !img.hidden);
+  const hiddenImages = galleryImages.filter(img => img.hidden);
   const allCategories = getAllCategories();
 
   return (
@@ -393,13 +388,15 @@ export default function DashPage() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            marginBottom: '2.5rem',
+            marginBottom: '2rem',
+            paddingBottom: '1rem',
+            borderBottom: '1px solid rgba(255,255,255,0.08)',
           }}
         >
           <div>
             <h1
               style={{
-                fontSize: '1.75rem',
+                fontSize: '1.5rem',
                 fontWeight: '700',
                 margin: 0,
                 color: '#fff',
@@ -410,39 +407,32 @@ export default function DashPage() {
             </h1>
             <p
               style={{
-                fontSize: '0.9rem',
+                fontSize: '0.85rem',
                 color: '#888',
                 margin: '0.25rem 0 0',
               }}
             >
-              Manage gallery images, writings, and categories.
+              Upload gallery images and writings. Manage what is live on the portfolio.
             </p>
           </div>
-          <div
+          <button
+            onClick={() => (window.location.href = '/')}
             style={{
-              display: 'flex',
-              gap: '0.5rem',
+              padding: '0.6rem 1rem',
+              background: 'transparent',
+              color: '#fff',
+              border: '1px solid rgba(255,255,255,0.2)',
+              borderRadius: '8px',
+              fontSize: '0.85rem',
+              fontWeight: '500',
+              cursor: 'pointer',
+              transition: 'all 0.2s',
             }}
+            onMouseEnter={(e) => { (e.target as HTMLElement).style.background = 'rgba(255,255,255,0.05)'; }}
+            onMouseLeave={(e) => { (e.target as HTMLElement).style.background = 'transparent'; }}
           >
-            <button
-              onClick={() => (window.location.href = '/')}
-              style={{
-                padding: '0.6rem 1rem',
-                background: 'transparent',
-                color: '#fff',
-                border: '1px solid rgba(255,255,255,0.2)',
-                borderRadius: '8px',
-                fontSize: '0.85rem',
-                fontWeight: '500',
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-              }}
-              onMouseEnter={(e) => { (e.target as HTMLElement).style.background = 'rgba(255,255,255,0.05)'; }}
-              onMouseLeave={(e) => { (e.target as HTMLElement).style.background = 'transparent'; }}
-            >
-              Back to site
-            </button>
-          </div>
+            Back to site
+          </button>
         </header>
 
         {status && (
@@ -477,6 +467,82 @@ export default function DashPage() {
           </div>
         )}
 
+        {/* Live / Hidden Summary */}
+        <section
+          style={{
+            background: '#0f0f15',
+            border: '1px solid rgba(255,255,255,0.08)',
+            borderRadius: '12px',
+            padding: '1.5rem',
+            marginBottom: '1.5rem',
+          }}
+        >
+          <h2
+            style={{
+              fontSize: '0.85rem',
+              fontWeight: '600',
+              marginBottom: '1rem',
+              color: '#fff',
+              textTransform: 'uppercase',
+              letterSpacing: '0.08em',
+            }}
+          >
+            Live vs Hidden
+          </h2>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(2, 1fr)',
+              gap: '1rem',
+            }}
+          >
+            <div
+              style={{
+                background: 'rgba(34,197,94,0.08)',
+                border: '1px solid rgba(34,197,94,0.2)',
+                borderRadius: '8px',
+                padding: '1rem',
+              }}
+            >
+              <div style={{ fontSize: '0.75rem; fontWeight: 600; color: #86efac; textTransform: uppercase; letterSpacing: 0.05em; marginBottom: 0.5rem;' }}>Live Writings</div>
+              <div style={{ fontSize: '1.5rem; fontWeight: 700; color: #fff;' }}>{visibleWritings.length}</div>
+            </div>
+            <div
+              style={{
+                background: 'rgba(239,68,68,0.08)',
+                border: '1px solid rgba(239,68,68,0.2)',
+                borderRadius: '8px',
+                padding: '1rem',
+              }}
+            >
+              <div style={{ fontSize: '0.75rem; fontWeight: 600; color: #fca5a5; textTransform: uppercase; letterSpacing: 0.05em; marginBottom: 0.5rem;' }}>Hidden Writings</div>
+              <div style={{ fontSize: '1.5rem; fontWeight: 700; color: #fff;' }}>{hiddenWritings.length}</div>
+            </div>
+            <div
+              style={{
+                background: 'rgba(59,130,246,0.08)',
+                border: '1px solid rgba(59,130,246,0.2)',
+                borderRadius: '8px',
+                padding: '1rem',
+              }}
+            >
+              <div style={{ fontSize: '0.75rem; fontWeight: 600; color: #93c5fd; textTransform: uppercase; letterSpacing: 0.05em; marginBottom: 0.5rem;' }}>Live Images</div>
+              <div style={{ fontSize: '1.5rem; fontWeight: 700; color: #fff;' }}>{visibleImages.length}</div>
+            </div>
+            <div
+              style={{
+                background: 'rgba(239,68,68,0.08)',
+                border: '1px solid rgba(239,68,68,0.2)',
+                borderRadius: '8px',
+                padding: '1rem',
+              }}
+            >
+              <div style={{ fontSize: '0.75rem; fontWeight: 600; color: #fca5a5; textTransform: uppercase; letterSpacing: 0.05em; marginBottom: 0.5rem;' }}>Hidden Images</div>
+              <div style={{ fontSize: '1.5rem; fontWeight: 700; color: #fff;' }}>{hiddenImages.length}</div>
+            </div>
+          </div>
+        </section>
+
         {/* Upload Gallery */}
         <section
           style={{
@@ -507,22 +573,8 @@ export default function DashPage() {
               alignItems: 'end',
             }}
           >
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.5rem',
-              }}
-            >
-              <label
-                style={{
-                  fontSize: '0.8rem',
-                  fontWeight: '500',
-                  color: '#aaa',
-                }}
-              >
-                Image file
-              </label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Image file</label>
               <input
                 type="file"
                 accept="image/*"
@@ -539,22 +591,8 @@ export default function DashPage() {
                 }}
               />
             </div>
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.5rem',
-              }}
-            >
-              <label
-                style={{
-                  fontSize: '0.8rem',
-                  fontWeight: '500',
-                  color: '#aaa',
-                }}
-              >
-                Title
-              </label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Title</label>
               <input
                 type="text"
                 required
@@ -571,23 +609,8 @@ export default function DashPage() {
                 }}
               />
             </div>
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.5rem',
-                gridColumn: 'span 2',
-              }}
-            >
-              <label
-                style={{
-                  fontSize: '0.8rem',
-                  fontWeight: '500',
-                  color: '#aaa',
-                }}
-              >
-                Description
-              </label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', gridColumn: 'span 2' }}>
+              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Description</label>
               <input
                 type="text"
                 value={gDesc}
@@ -603,22 +626,8 @@ export default function DashPage() {
                 }}
               />
             </div>
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.5rem',
-              }}
-            >
-              <label
-                style={{
-                  fontSize: '0.8rem',
-                  fontWeight: '500',
-                  color: '#aaa',
-                }}
-              >
-                Category
-              </label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Category</label>
               <select
                 required
                 value={gCategory}
@@ -640,22 +649,8 @@ export default function DashPage() {
                 ))}
               </select>
             </div>
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.5rem',
-              }}
-            >
-              <label
-                style={{
-                  fontSize: '0.8rem',
-                  fontWeight: '500',
-                  color: '#aaa',
-                }}
-              >
-                Tags (comma separated)
-              </label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Tags (comma separated)</label>
               <input
                 type="text"
                 value={gTags}
@@ -671,22 +666,8 @@ export default function DashPage() {
                 }}
               />
             </div>
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.5rem',
-              }}
-            >
-              <label
-                style={{
-                  fontSize: '0.8rem',
-                  fontWeight: '500',
-                  color: '#aaa',
-                }}
-              >
-                Date
-              </label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Date</label>
               <input
                 type="datetime-local"
                 value={gDate}
@@ -753,22 +734,8 @@ export default function DashPage() {
               alignItems: 'end',
             }}
           >
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.5rem',
-              }}
-            >
-              <label
-                style={{
-                  fontSize: '0.8rem',
-                  fontWeight: '500',
-                  color: '#aaa',
-                }}
-              >
-                MD file (optional)
-              </label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>MD file (optional)</label>
               <input
                 type="file"
                 accept=".md"
@@ -787,33 +754,13 @@ export default function DashPage() {
                 }}
               />
               {wMdFile && (
-                <div
-                  style={{
-                    fontSize: '0.75rem',
-                    color: '#86efac',
-                    marginTop: '0.25rem',
-                  }}
-                >
+                <div style={{ fontSize: '0.75rem', color: '#86efac', marginTop: '0.25rem' }}>
                   {mdPreview}
                 </div>
               )}
             </div>
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.5rem',
-              }}
-            >
-              <label
-                style={{
-                  fontSize: '0.8rem',
-                  fontWeight: '500',
-                  color: '#aaa',
-                }}
-              >
-                Slug
-              </label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Slug</label>
               <input
                 type="text"
                 required
@@ -830,22 +777,8 @@ export default function DashPage() {
                 }}
               />
             </div>
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.5rem',
-              }}
-            >
-              <label
-                style={{
-                  fontSize: '0.8rem',
-                  fontWeight: '500',
-                  color: '#aaa',
-                }}
-              >
-                Title
-              </label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Title</label>
               <input
                 type="text"
                 required
@@ -861,23 +794,8 @@ export default function DashPage() {
                 }}
               />
             </div>
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.5rem',
-                gridColumn: 'span 2',
-              }}
-            >
-              <label
-                style={{
-                  fontSize: '0.8rem',
-                  fontWeight: '500',
-                  color: '#aaa',
-                }}
-              >
-                Description
-              </label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', gridColumn: 'span 2' }}>
+              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Description</label>
               <input
                 type="text"
                 value={wDesc}
@@ -893,22 +811,8 @@ export default function DashPage() {
                 }}
               />
             </div>
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.5rem',
-              }}
-            >
-              <label
-                style={{
-                  fontSize: '0.8rem',
-                  fontWeight: '500',
-                  color: '#aaa',
-                }}
-              >
-                Category
-              </label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Category</label>
               <select
                 required
                 value={wCategory}
@@ -930,22 +834,8 @@ export default function DashPage() {
                 ))}
               </select>
             </div>
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.5rem',
-              }}
-            >
-              <label
-                style={{
-                  fontSize: '0.8rem',
-                  fontWeight: '500',
-                  color: '#aaa',
-                }}
-              >
-                Tags (comma separated)
-              </label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Tags (comma separated)</label>
               <input
                 type="text"
                 value={wTags}
@@ -961,22 +851,8 @@ export default function DashPage() {
                 }}
               />
             </div>
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.5rem',
-              }}
-            >
-              <label
-                style={{
-                  fontSize: '0.8rem',
-                  fontWeight: '500',
-                  color: '#aaa',
-                }}
-              >
-                Date
-              </label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Date</label>
               <input
                 type="datetime-local"
                 value={wDate}
@@ -991,47 +867,17 @@ export default function DashPage() {
                 }}
               />
             </div>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                marginBottom: '0.5rem',
-              }}
-            >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
               <input
                 type="checkbox"
                 checked={wPublished}
                 onChange={(e) => setWPublished(e.target.checked)}
                 style={{ width: 'auto' }}
               />
-              <label
-                style={{
-                  marginBottom: '0',
-                  fontSize: '0.85rem',
-                  color: '#ccc',
-                }}
-              >
-                Published
-              </label>
+              <label style={{ marginBottom: '0', fontSize: '0.85rem', color: '#ccc' }}>Published</label>
             </div>
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.5rem',
-                gridColumn: 'span 2',
-              }}
-            >
-              <label
-                style={{
-                  fontSize: '0.8rem',
-                  fontWeight: '500',
-                  color: '#aaa',
-                }}
-              >
-                Content
-              </label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', gridColumn: 'span 2' }}>
+              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa' }}>Content</label>
               <textarea
                 required
                 value={wContent}
@@ -1160,7 +1006,7 @@ export default function DashPage() {
         </section>
 
         {/* Writings List */}
-        {visibleWritings.length > 0 || hiddenWritings.length > 0 && (
+        {writings.length > 0 && (
           <section
             style={{
               background: '#0f0f15',
@@ -1189,7 +1035,7 @@ export default function DashPage() {
                 gap: '0.5rem',
               }}
             >
-              {visibleWritings.map((w) => (
+              {writings.map((w) => (
                 <div
                   key={w.slug}
                   style={{
@@ -1220,17 +1066,12 @@ export default function DashPage() {
                   </button>
                 </div>
               ))}
-              {hiddenWritings.length > 0 && (
-                <div style={{ fontSize: '0.7rem', color: '#666', marginTop: '0.5rem' }}>
-                  {hiddenWritings.length} hidden writing(s)
-                </div>
-              )}
             </div>
           </section>
         )}
 
         {/* Gallery Images List */}
-        {visibleImages.length > 0 || hiddenImages.length > 0 && (
+        {galleryImages.length > 0 && (
           <section
             style={{
               background: '#0f0f15',
@@ -1259,7 +1100,7 @@ export default function DashPage() {
                 gap: '0.5rem',
               }}
             >
-              {visibleImages.map((img) => (
+              {galleryImages.map((img) => (
                 <div
                   key={img.filename}
                   style={{
@@ -1290,11 +1131,6 @@ export default function DashPage() {
                   </button>
                 </div>
               ))}
-              {hiddenImages.length > 0 && (
-                <div style={{ fontSize: '0.7rem', color: '#666', marginTop: '0.5rem' }}>
-                  {hiddenImages.length} hidden image(s)
-                </div>
-              )}
             </div>
           </section>
         )}
@@ -1321,32 +1157,12 @@ export default function DashPage() {
           >
             Git Push
           </h2>
-          <p
-            style={{
-              fontSize: '0.8rem',
-              color: '#888',
-              marginBottom: '1rem',
-            }}
-          >
+          <p style={{ fontSize: '0.8rem', color: '#888', marginBottom: '1rem' }}>
             Commit all changes and push to remotes.
           </p>
           <form onSubmit={handleGitPush}>
-            <div
-              style={{
-                marginBottom: '1rem',
-              }}
-            >
-              <label
-                style={{
-                  fontSize: '0.8rem',
-                  fontWeight: '500',
-                  color: '#aaa',
-                  marginBottom: '0.5rem',
-                  display: 'block',
-                }}
-              >
-                Commit message
-              </label>
+            <div style={{ marginBottom: '1rem' }}>
+              <label style={{ fontSize: '0.8rem', fontWeight: '500', color: '#aaa', marginBottom: '0.5rem', display: 'block' }}>Commit message</label>
               <input
                 type="text"
                 required
@@ -1363,53 +1179,13 @@ export default function DashPage() {
                 }}
               />
             </div>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                marginBottom: '1rem',
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={pushGithub}
-                onChange={(e) => setPushGithub(e.target.checked)}
-                style={{ width: 'auto' }}
-              />
-              <label
-                style={{
-                  marginBottom: '0',
-                  fontSize: '0.85rem',
-                  color: '#ccc',
-                }}
-              >
-                Push to GitHub
-              </label>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
+              <input type="checkbox" checked={pushGithub} onChange={(e) => setPushGithub(e.target.checked)} style={{ width: 'auto' }} />
+              <label style={{ marginBottom: '0', fontSize: '0.85rem', color: '#ccc' }}>Push to GitHub</label>
             </div>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                marginBottom: '1rem',
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={pushGitlab}
-                onChange={(e) => setPushGitlab(e.target.checked)}
-                style={{ width: 'auto' }}
-              />
-              <label
-                style={{
-                  marginBottom: '0',
-                  fontSize: '0.85rem',
-                  color: '#ccc',
-                }}
-              >
-                Push to GitLab
-              </label>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
+              <input type="checkbox" checked={pushGitlab} onChange={(e) => setPushGitlab(e.target.checked)} style={{ width: 'auto' }} />
+              <label style={{ marginBottom: '0', fontSize: '0.85rem', color: '#ccc' }}>Push to GitLab</label>
             </div>
             <button
               type="submit"
@@ -1467,80 +1243,16 @@ export default function DashPage() {
           >
             File Syntax Reference
           </h2>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: '1rem',
-            }}
-          >
-            <div
-              style={{
-                background: 'rgba(255,255,255,0.03)',
-                border: '1px solid rgba(255,255,255,0.08)',
-                borderRadius: '8px',
-                padding: '1rem',
-              }}
-            >
-              <h3
-                style={{
-                  fontSize: '0.75rem',
-                  fontWeight: '600',
-                  marginBottom: '0.75rem',
-                  color: '#8b5cf6',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                }}
-              >
-                MD File Syntax
-              </h3>
-              <pre
-                style={{
-                  margin: 0,
-                  padding: '0.75rem',
-                  background: '#000',
-                  borderRadius: '6px',
-                  fontSize: '0.7rem',
-                  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-                  color: '#e8e8e8',
-                  overflow: 'auto',
-                }}
-              >
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', padding: '1rem' }}>
+              <h3 style={{ fontSize: '0.75rem', fontWeight: '600', marginBottom: '0.75rem', color: '#8b5cf6', textTransform: 'uppercase', letterSpacing: '0.05em' }}>MD File Syntax</h3>
+              <pre style={{ margin: 0, padding: '0.75rem', background: '#000', borderRadius: '6px', fontSize: '0.7rem', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', color: '#e8e8e8', overflow: 'auto' }}>
 {MD_SYNTAX}
               </pre>
             </div>
-            <div
-              style={{
-                background: 'rgba(255,255,255,0.03)',
-                border: '1px solid rgba(255,255,255,0.08)',
-                borderRadius: '8px',
-                padding: '1rem',
-              }}
-            >
-              <h3
-                style={{
-                  fontSize: '0.75rem',
-                  fontWeight: '600',
-                  marginBottom: '0.75rem',
-                  color: '#06b6d4',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                }}
-              >
-                Gallery JSON Metadata
-              </h3>
-              <pre
-                style={{
-                  margin: 0,
-                  padding: '0.75rem',
-                  background: '#000',
-                  borderRadius: '6px',
-                  fontSize: '0.7rem',
-                  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-                  color: '#e8e8e8',
-                  overflow: 'auto',
-                }}
-              >
+            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', padding: '1rem' }}>
+              <h3 style={{ fontSize: '0.75rem', fontWeight: '600', marginBottom: '0.75rem', color: '#06b6d4', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Gallery JSON Metadata</h3>
+              <pre style={{ margin: 0, padding: '0.75rem', background: '#000', borderRadius: '6px', fontSize: '0.7rem', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', color: '#e8e8e8', overflow: 'auto' }}>
 {JSON_SYNTAX}
               </pre>
             </div>

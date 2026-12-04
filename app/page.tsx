@@ -9,6 +9,46 @@ import CpuAsciiArt from "@/components/CpuAsciiArt";
 import AboutHalftoneImage from "@/components/AboutHalftoneImage";
 import MinimalSkillsList from "@/components/MinimalSkillsList";
 import { xeh, xehTeam, xehProducts } from "@/lib/xeh";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Dev Borah | Software Developer & Open-Source Creator",
+  description:
+    "Dev Borah (Bitupan Borah) is a software developer and open-source creator from Lakhimpur, Assam, India. Building low-latency web platforms, Linux tooling, and systems software. Open source on GitHub and GitLab.",
+  alternates: {
+    canonical: "https://bitz.is-a.dev",
+  },
+  openGraph: {
+    type: "profile",
+    locale: "en_US",
+    url: "https://bitz.is-a.dev",
+    siteName: "Bitz: Dev Borah",
+    title: "Dev Borah | Software Developer & Open-Source Creator",
+    description:
+      "Official website and portfolio of Dev Borah (Bitupan Borah, @bitz.dev, @bitzzdev): software developer and open-source creator based in Assam, India.",
+    firstName: "Dev",
+    lastName: "Borah",
+    username: "bitzzdev",
+    gender: "male",
+    images: [
+      {
+        url: "https://ipfhkjeedqyo2rxr.public.blob.vercel-storage.com/me.jpg",
+        width: 1215,
+        height: 1295,
+        alt: "Dev Borah (Bitupan Borah), Software Developer",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@bitzzdev",
+    creator: "@bitzzdev",
+    title: "Dev Borah | Software Developer & Open-Source Creator",
+    description:
+      "Official portfolio of Dev Borah (Bitupan Borah, @bitz.dev, @bitzzdev): software developer in Assam, India.",
+    images: ["https://ipfhkjeedqyo2rxr.public.blob.vercel-storage.com/me.jpg"],
+  },
+};
 
 export default async function Home() {
   const repos = await getPublicRepos();
@@ -37,9 +77,8 @@ export default async function Home() {
                     Dev Borah (Bitupan Borah), Software Developer
                   </h1>
                   <p className="hero__subtitle">
-                    Great founders changing the world deserve a digital presence as powerful as what they&apos;re building.
-                    I engineer highly-optimized, pixel-perfect freelance web solutions: speed-obsessed development designed to scale businesses,
-                    connect services, and convert users. No noise, no bloat. Just exceptional code that loads in milliseconds.
+                    Software developer and open-source creator from Lakhimpur, Assam, India.
+                    Building low-latency web platforms, Linux tooling, and systems software. Open source on GitHub and GitLab.
                   </p>
                 </div>
 
@@ -445,43 +484,6 @@ export default async function Home() {
                   </tr>
                 </tbody>
               </table>
-            </div>
-          </div>
-        </section>
-
-        {/* Testimonials section */}
-        <section className="am-section" id="testimonials" aria-labelledby="feedback-heading">
-          <div className="am-inner">
-            <div className="am-section-head">
-              <span className="am-eyebrow">/CITATIONS</span>
-              <h2 className="am-h2" id="feedback-heading">Client feedback</h2>
-              <p className="am-desc">Verified commentary from collaborators and founders.</p>
-            </div>
-
-            <div className="am-quotes-grid">
-              <div className="am-quote-card">
-                <p>
-                  &ldquo;Dev&apos;s work was exceptional. He rewrote our entire web interface using custom-tailored elements.
-                  Our loading speeds went from 4.2 seconds to under 0.8 seconds, and organic checkouts spiked by 35% within the first month itself.&rdquo;
-                </p>
-                <div className="quote-author">Johnathan S., SaaS Founder, Austin TX</div>
-              </div>
-
-              <div className="am-quote-card">
-                <p>
-                  &ldquo;The attention to detail is unmatched. Every pixel is in place, and the performance is breathtaking.
-                  He didn&apos;t just build a site; he built a conversion engine for our agency.&rdquo;
-                </p>
-                <div className="quote-author">Sarah Chen, Creative Director, Tokyo</div>
-              </div>
-
-              <div className="am-quote-card">
-                <p>
-                  &ldquo;Professional, transparent, and incredibly fast. Dev delivered a complex dashboard architecture
-                  in half the estimated time without compromising a single feature.&rdquo;
-                </p>
-                <div className="quote-author">Marcus Thorne, CTO, FinTech Global</div>
-              </div>
             </div>
           </div>
         </section>

@@ -94,9 +94,28 @@ export function reorderTags(tagNames: string[]): void {
 }
 
 /**
+ * Read gallery images from local public/gallery/*.json files.
+ * Used when running on the DNS deployment to avoid self-referential fetch.
+ * Files are copied from content/gallery/ to public/gallery/ during build.
+ */
+function readGalleryImagesLocal(): GalleryImage[] {
+  try {
+    const galleryDir = path.join(process.cwd(), 'public/gallery');
+    if (!fs.existsSync(galleryDir)) return [];
+    const files = fs.readdirSync(galleryDir).filter(f => f.endsWith('.json'));
+    return files.map(f => {
+      const content = fs.readFileSync(path.join(galleryDir, f), 'utf-8');
+      return JSON.parse(content) as GalleryImage;
+    });
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Fetch gallery images from the DNS deployment.
  * Always fetches from DNS - no local fallback, no Google Drive.
- * Falls back to local content/gallery/*.json when running on the DNS
+ * Falls back to local public/gallery/*.json when running on the DNS
  * deployment itself (self-referential fetch returns empty).
  */
 export async function getGalleryImages(): Promise<GalleryImage[]> {
@@ -167,12 +186,13 @@ export async function getGalleryImage(filename: string): Promise<GalleryImage | 
 }
 
 /**
- * Read writing posts from local content/writings/*.md files.
+ * Read writing posts from local public/writings/*.md files.
  * Used when running on the DNS deployment to avoid self-referential fetch.
+ * Files are copied from content/writings/ to public/writings/ during build.
  */
 function readWritingPostsLocal(): WritingPost[] {
   try {
-    const writingsDir = path.join(process.cwd(), 'content/writings');
+    const writingsDir = path.join(process.cwd(), 'public/writings');
     if (!fs.existsSync(writingsDir)) return [];
     const files = fs.readdirSync(writingsDir).filter(f => f.endsWith('.md') || f.endsWith('.mdx'));
     return files.map(file => {

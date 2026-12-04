@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "cp content/gallery/*.json public/gallery/ 2>/dev/null; cp content/writings/*.md public/writings/ 2>/dev/null; next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"

@@ -5,6 +5,7 @@
 - Check GitHub CI/CD (`npm run build` in `.github/workflows/ci.yml`) on `dev` before any production promotion.
 - Only push to the production branch (`ascii`) when explicitly authorized AND CI passes on `dev` for the exact commit.
 - Never push directly to `ascii`/`main` without a green `dev` CI run.
+- Never push to portfolio production (`ascii`) until explicitly authorized by the user.
 
 ## Commit conventions
 - Use context-rich commit messages (subject, Why, Changes, Decisions, Gotchas, Verified, Status, Next).

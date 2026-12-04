@@ -94,10 +94,51 @@ export function reorderTags(tagNames: string[]): void {
 }
 
 /**
+ * Detect if we're running on the DNS deployment itself.
+ * When DNS_DEPLOYMENT_URL points to the current host (VERCEL_URL),
+ * we must read from local files to avoid a self-referential fetch.
+ */
+function isRunningOnDnsDeployment(): boolean {
+  const vercelUrl = process.env.VERCEL_URL;
+  const dnsUrl = process.env.DNS_DEPLOYMENT_URL;
+  if (!vercelUrl || !dnsUrl) return false;
+  try {
+    const dnsHost = new URL(dnsUrl).hostname;
+    return vercelUrl === dnsHost;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Read gallery images from local content/gallery/*.json files.
+ * Used when running on the DNS deployment to avoid self-referential fetch.
+ */
+function readGalleryImagesLocal(): GalleryImage[] {
+  try {
+    const galleryDir = path.join(process.cwd(), 'content/gallery');
+    if (!fs.existsSync(galleryDir)) return [];
+    const files = fs.readdirSync(galleryDir).filter(f => f.endsWith('.json'));
+    return files.map(f => {
+      const content = fs.readFileSync(path.join(galleryDir, f), 'utf-8');
+      return JSON.parse(content) as GalleryImage;
+    });
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Fetch gallery images from the DNS deployment.
  * Always fetches from DNS - no local fallback, no Google Drive.
  */
 export async function getGalleryImages(): Promise<GalleryImage[]> {
+  // When running on the DNS deployment itself, read from local files
+  // to avoid a self-referential fetch via DNS_DEPLOYMENT_URL.
+  if (isRunningOnDnsDeployment()) {
+    return readGalleryImagesLocal();
+  }
+
   if (!process.env.DNS_ENV || !process.env.DNS_DEPLOYMENT_URL) {
     console.warn('DNS_ENV or DNS_DEPLOYMENT_URL not set, returning empty gallery');
     return [];
@@ -162,10 +203,54 @@ export async function getGalleryImage(filename: string): Promise<GalleryImage | 
 }
 
 /**
+ * Read writing posts from local content/writings/*.md files.
+ * Used when running on the DNS deployment to avoid self-referential fetch.
+ */
+function readWritingPostsLocal(): WritingPost[] {
+  try {
+    const writingsDir = path.join(process.cwd(), 'content/writings');
+    if (!fs.existsSync(writingsDir)) return [];
+    const files = fs.readdirSync(writingsDir).filter(f => f.endsWith('.md') || f.endsWith('.mdx'));
+    return files.map(file => {
+      const filePath = path.join(writingsDir, file);
+      const content = fs.readFileSync(filePath, 'utf-8');
+      const { data, content: markdownContent } = matter(content);
+      const slug = path.basename(file, path.extname(file));
+      return {
+        slug,
+        title: data.title || slug,
+        description: data.description,
+        category: data.category || 'general',
+        tags: data.tags || [],
+        date: data.date || new Date().toISOString(),
+        published: data.published !== false,
+        featured: data.featured,
+        readingTime: data.readingTime,
+        content: markdownContent,
+        order: data.order,
+        hidden: data.hidden,
+      } as WritingPost;
+    });
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Fetch writing posts from the DNS deployment.
  * Always fetches from DNS - no local fallback, no Google Drive.
  */
 export async function getWritingPosts(publishedOnly = true): Promise<WritingPost[]> {
+  // When running on the DNS deployment itself, read from local files
+  // to avoid a self-referential fetch via DNS_DEPLOYMENT_URL.
+  if (isRunningOnDnsDeployment()) {
+    const posts = readWritingPostsLocal();
+    if (publishedOnly) {
+      return posts.filter(p => p.published);
+    }
+    return posts;
+  }
+
   if (!process.env.DNS_ENV || !process.env.DNS_DEPLOYMENT_URL) {
     console.warn('DNS_ENV or DNS_DEPLOYMENT_URL not set, returning empty writings');
     return [];

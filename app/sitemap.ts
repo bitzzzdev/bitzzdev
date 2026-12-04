@@ -12,7 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 1.0,
       images: [
-        "https://ipfhkjeedqyo2rxr.public.blob.vercel-storage.com/me.png",
+        "https://ipfhkjeedqyo2rxr.public.blob.vercel-storage.com/me.jpg",
         "https://bitz.is-a.dev/favicon.png",
       ],
     },
@@ -64,6 +64,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(img.date),
       changeFrequency: "monthly" as const,
       priority: 0.5,
+      images: [
+        `https://bitz.is-a.dev/gallery/${img.filename}`,
+      ],
     }));
 
     // Writing posts (published only)

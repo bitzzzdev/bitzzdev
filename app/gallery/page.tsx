@@ -40,6 +40,8 @@ export default async function GalleryPage() {
   const images = await getGalleryImages();
   const categories = await getGalleryCategories();
 
+  const visibleImages = images.filter(img => !img.hidden && !img.filename.startsWith('.'));
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -48,10 +50,10 @@ export default async function GalleryPage() {
         '@id': 'https://bitz.is-a.dev/gallery#gallery',
         name: 'Gallery',
         description: 'A curated gallery of screenshots, diagrams, and visual work from projects and experiments.',
-        image: images.filter(img => img.indexable).map(img => `https://bitz.is-a.dev/gallery/${img.filename}`),
+        image: visibleImages.filter(img => img.indexable).map(img => `https://bitz.is-a.dev/gallery/${img.filename}`),
         publisher: { '@id': 'https://bitz.is-a.dev/#person' },
       },
-      ...images
+      ...visibleImages
         .filter(img => img.indexable)
         .map((img, index) => ({
           '@type': 'ImageObject',
@@ -91,11 +93,11 @@ export default async function GalleryPage() {
               <h1 className="am-h2" id="gallery-heading">Gallery</h1>
               <p className="am-desc">
                 Screenshots, diagrams, architecture sketches, and visual artifacts from projects and experiments.
-                {images.length} images across {categories.length} categories.
+                {visibleImages.length} images across {categories.length} categories.
               </p>
             </div>
 
-            <GalleryGrid images={images} categories={categories} />
+            <GalleryGrid images={visibleImages} categories={categories} />
           </div>
         </section>
       </main>

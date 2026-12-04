@@ -443,6 +443,83 @@ export function getGalleryImageSync(filename: string): GalleryImage | null {
 }
 
 /**
+ * Hide or unhide a gallery image by prefixing the filename with '.'.
+ * When hidden, the portfolio gallery page will not list it.
+ */
+export function hideGalleryImage(filename: string, hidden: boolean): void {
+  const metadataPath = path.join(CONTENT_DIRS.gallery, `${path.parse(filename).name}.json`);
+  const imagePath = path.join(CONTENT_DIRS.publicGallery, filename);
+
+  if (!fs.existsSync(metadataPath)) return;
+
+  try {
+    const content = fs.readFileSync(metadataPath, 'utf-8');
+    const metadata = JSON.parse(content) as GalleryImage;
+
+    if (hidden === metadata.hidden) return; // no change needed
+
+    metadata.hidden = hidden;
+
+    const name = path.parse(filename).name;
+    const ext = path.parse(filename).ext;
+    const newName = hidden ? `.${name}` : name.startsWith('.') ? name.slice(1) : name;
+    const newFilename = `${newName}${ext}`;
+
+    const newMetadataPath = path.join(CONTENT_DIRS.gallery, `${newName}.json`);
+    const newImagePath = path.join(CONTENT_DIRS.publicGallery, newFilename);
+
+    // Rename metadata file
+    fs.renameSync(metadataPath, newMetadataPath);
+
+    // Rename image file if it exists
+    if (fs.existsSync(imagePath)) {
+      fs.renameSync(imagePath, newImagePath);
+    }
+
+    // Update filename in metadata and save
+    metadata.filename = newFilename;
+    fs.writeFileSync(newMetadataPath, JSON.stringify(metadata, null, 2));
+  } catch {
+    // ignore errors
+  }
+}
+
+/**
+ * Hide or unhide a writing post by prefixing the slug with '.'.
+ * When hidden, the portfolio writings page will not list it.
+ */
+export function hideWritingPost(slug: string, hidden: boolean): void {
+  const mdPath = path.join(CONTENT_DIRS.writings, `${slug}.md`);
+  const mdxPath = path.join(CONTENT_DIRS.writings, `${slug}.mdx`);
+
+  if (!fs.existsSync(mdPath) && !fs.existsSync(mdxPath)) return;
+
+  try {
+    const filePath = fs.existsSync(mdPath) ? mdPath : mdxPath;
+    const content = fs.readFileSync(filePath, 'utf-8');
+    const { data, content: markdownContent } = matter(content);
+
+    if (hidden === data.hidden) return; // no change needed
+
+    data.hidden = hidden;
+
+    const newSlug = hidden ? `.${slug}` : slug.startsWith('.') ? slug.slice(1) : slug;
+    const newExt = path.extname(filePath);
+    const newFilePath = path.join(CONTENT_DIRS.writings, `${newSlug}${newExt}`);
+
+    // Rename file
+    fs.renameSync(filePath, newFilePath);
+
+    // Update frontmatter and save
+    data.slug = newSlug;
+    const newContent = matter.stringify(markdownContent, data);
+    fs.writeFileSync(newFilePath, newContent);
+  } catch {
+    // ignore errors
+  }
+}
+
+/**
  * Get a single writing post by slug (sync, local only)
  */
 export function getWritingPostSync(slug: string): WritingPost | null {

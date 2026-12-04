@@ -9,12 +9,17 @@ import { CONTENT_DIRS } from '@/lib/content-types';
 // Use Vercel Blob in production, local filesystem in development
 const IS_PRODUCTION = process.env.NODE_ENV === 'production' && process.env.VERCEL;
 
+const BLOB_READ_WRITE_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
+const BLOB_STORE_ID = process.env.BLOB_STORE_ID;
+const BLOB_WEBHOOK_PUBLIC_KEY = process.env.BLOB_WEBHOOK_PUBLIC_KEY;
+
 async function saveFileToStorage(filename: string, buffer: Buffer): Promise<string> {
   if (IS_PRODUCTION) {
     const { put } = await import('@vercel/blob');
     const blob = await put(filename, buffer, {
       access: 'public',
       addRandomSuffix: false,
+      ...(BLOB_STORE_ID ? { storeId: BLOB_STORE_ID } : {}),
     });
     return blob.url;
   } else {
@@ -27,12 +32,34 @@ async function saveFileToStorage(filename: string, buffer: Buffer): Promise<stri
 async function deleteFileFromStorage(filename: string): Promise<void> {
   if (IS_PRODUCTION) {
     const { del } = await import('@vercel/blob');
-    // For Vercel Blob, we'd need the full URL or blob path
-    // This is a simplified version - in practice you'd store the blob URL in metadata
-    console.log('Would delete from Vercel Blob:', filename);
+    try {
+      await del(filename);
+    } catch {
+      // Blob may not exist; ignore
+    }
   } else {
     const filepath = path.join(CONTENT_DIRS.publicGallery, filename);
     if (fs.existsSync(filepath)) fs.unlinkSync(filepath);
+  }
+}
+
+/**
+ * Verify a Vercel Blob webhook signature using BLOB_WEBHOOK_PUBLIC_KEY.
+ * Call this in webhook route handlers to authenticate incoming blob events.
+ */
+export function verifyBlobWebhookSignature(
+  payload: string,
+  signature: string,
+  publicKey: string | undefined
+): boolean {
+  if (!publicKey) return false;
+  try {
+    const crypto = await import('crypto');
+    const hmac = crypto.createHmac('sha256', publicKey);
+    hmac.update(payload);
+    return hmac.digest('hex') === signature;
+  } catch {
+    return false;
   }
 }
 

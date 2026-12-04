@@ -9,6 +9,7 @@ interface GalleryImage {
   category: string;
   tags: string[];
   date: string;
+  hidden?: boolean;
 }
 
 interface WritingPost {
@@ -20,12 +21,14 @@ interface WritingPost {
   date: string;
   published: boolean;
   content: string;
+  hidden?: boolean;
 }
 
 export default function DashPage() {
   const [authOk, setAuthOk] = useState<boolean | null>(null);
   const [status, setStatus] = useState<{ type: 'info' | 'success' | 'error'; text: string } | null>(null);
   const [writings, setWritings] = useState<WritingPost[]>([]);
+  const [galleryImages, setGalleryImages] = useState<GalleryImage[]>([]);
 
   const [gFile, setGFile] = useState<File | null>(null);
   const [gTitle, setGTitle] = useState('');
@@ -71,17 +74,22 @@ export default function DashPage() {
     }
   }
 
+  async function loadGalleryData() {
+    try {
+      const res = await fetch('/api/dashboard/gallery', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        setGalleryImages(data.images || []);
+      }
+    } catch {
+      // ignore
+    }
+  }
+
   function setStatusMsg(type: 'info' | 'success' | 'error', text: string) {
     setStatus((prev) => ({ type, text }));
     setTimeout(() => setStatus(null), 5000);
   }
-
-  useEffect(() => {
-    (async () => {
-      await checkAuth();
-      await loadData();
-    })();
-  }, []);
 
   async function handleGalleryUpload(e: React.FormEvent) {
     e.preventDefault();
@@ -116,6 +124,7 @@ export default function DashPage() {
       setGTitle('');
       setGDesc('');
       setGTags('');
+      await loadGalleryData();
     } catch {
       setStatusMsg('error', 'Network error during upload.');
     }
@@ -153,8 +162,30 @@ export default function DashPage() {
       setWDesc('');
       setWTags('');
       setWContent('');
+      await loadData();
     } catch {
       setStatusMsg('error', 'Network error during save.');
+    }
+  }
+
+  async function handleHide(type: 'gallery' | 'writing', identifier: string, hidden: boolean) {
+    setStatusMsg('info', `${hidden ? 'Hiding' : 'Unhiding'} ${identifier}...`);
+    try {
+      const res = await fetch('/api/dashboard/hide', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type, identifier, hidden }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setStatusMsg('error', data.error || 'Hide failed');
+        return;
+      }
+      setStatusMsg('success', `${hidden ? 'Hidden' : 'Unhidden'}: ${identifier}`);
+      await loadData();
+      await loadGalleryData();
+    } catch {
+      setStatusMsg('error', 'Network error during hide.');
     }
   }
 
@@ -198,9 +229,22 @@ export default function DashPage() {
     }
   }
 
+  useEffect(() => {
+    (async () => {
+      await checkAuth();
+      await loadData();
+      await loadGalleryData();
+    })();
+  }, []);
+
   if (!authOk) {
     return null;
   }
+
+  const hiddenWritings = writings.filter(w => w.hidden);
+  const visibleWritings = writings.filter(w => !w.hidden);
+  const hiddenImages = galleryImages.filter(img => img.hidden);
+  const visibleImages = galleryImages.filter(img => !img.hidden);
 
   return (
     <div
@@ -971,7 +1015,7 @@ export default function DashPage() {
           </form>
         </div>
 
-        {writings.length > 0 && (
+        {visibleWritings.length > 0 || hiddenWritings.length > 0 && (
           <div
             className="card"
             style={{
@@ -992,7 +1036,7 @@ export default function DashPage() {
                 letterSpacing: '0.05em',
               }}
             >
-              Recent Writings
+              Writings
             </h2>
             <div
               style={{
@@ -1000,7 +1044,7 @@ export default function DashPage() {
                 color: '#888',
               }}
             >
-              {writings.map((w) => (
+              {visibleWritings.map((w) => (
                 <div
                   key={w.slug}
                   style={{
@@ -1008,12 +1052,103 @@ export default function DashPage() {
                     borderBottom: '1px solid rgba(255,255,255,0.05)',
                     display: 'flex',
                     justifyContent: 'space-between',
+                    alignItems: 'center',
                   }}
                 >
-                  <span>{w.title}</span>
-                  <span>{w.category}</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <span>{w.title}</span>
+                    <span style={{ fontSize: '0.75rem', color: '#666', background: 'rgba(255,255,255,0.1)', padding: '0.1rem 0.4rem', borderRadius: '4px' }}>{w.category}</span>
+                  </div>
+                  <button
+                    onClick={() => handleHide('writing', w.slug, !w.hidden)}
+                    style={{
+                      padding: '0.2rem 0.6rem',
+                      fontSize: '0.75rem',
+                      borderRadius: '4px',
+                      border: 'none',
+                      background: w.hidden ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)',
+                      color: w.hidden ? '#86efac' : '#fca5a5',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {w.hidden ? 'Unhide' : 'Hide'}
+                  </button>
                 </div>
               ))}
+              {hiddenWritings.length > 0 && (
+                <div style={{ fontSize: '0.75rem', color: '#666', marginTop: '0.5rem' }}>
+                  {hiddenWritings.length} hidden writing(s)
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {visibleImages.length > 0 || hiddenImages.length > 0 && (
+          <div
+            className="card"
+            style={{
+              background: '#0a0a0e',
+              border: '1px solid rgba(255,255,255,0.10)',
+              borderRadius: '8px',
+              padding: '1.5rem',
+              marginTop: '1.5rem',
+            }}
+          >
+            <h2
+              style={{
+                fontSize: '0.8rem',
+                fontWeight: '600',
+                marginBottom: '1rem',
+                color: '#fff',
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+              }}
+            >
+              Gallery Images
+            </h2>
+            <div
+              style={{
+                fontSize: '0.85rem',
+                color: '#888',
+              }}
+            >
+              {visibleImages.map((img) => (
+                <div
+                  key={img.filename}
+                  style={{
+                    padding: '0.4rem 0',
+                    borderBottom: '1px solid rgba(255,255,255,0.05)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <span>{img.title}</span>
+                    <span style={{ fontSize: '0.75rem', color: '#666', background: 'rgba(255,255,255,0.1)', padding: '0.1rem 0.4rem', borderRadius: '4px' }}>{img.category}</span>
+                  </div>
+                  <button
+                    onClick={() => handleHide('gallery', img.filename, !img.hidden)}
+                    style={{
+                      padding: '0.2rem 0.6rem',
+                      fontSize: '0.75rem',
+                      borderRadius: '4px',
+                      border: 'none',
+                      background: img.hidden ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)',
+                      color: img.hidden ? '#86efac' : '#fca5a5',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {img.hidden ? 'Unhide' : 'Hide'}
+                  </button>
+                </div>
+              ))}
+              {hiddenImages.length > 0 && (
+                <div style={{ fontSize: '0.75rem', color: '#666', marginTop: '0.5rem' }}>
+                  {hiddenImages.length} hidden image(s)
+                </div>
+              )}
             </div>
           </div>
         )}

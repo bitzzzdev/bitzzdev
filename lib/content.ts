@@ -94,66 +94,30 @@ export function reorderTags(tagNames: string[]): void {
 }
 
 /**
- * Detect if we're running on the DNS deployment itself.
- * When DNS_DEPLOYMENT_URL points to the current host (VERCEL_URL),
- * we must read from local files to avoid a self-referential fetch.
- */
-function isRunningOnDnsDeployment(): boolean {
-  const vercelUrl = process.env.VERCEL_URL;
-  const dnsUrl = process.env.DNS_DEPLOYMENT_URL;
-  if (!vercelUrl || !dnsUrl) return false;
-  try {
-    const dnsHost = new URL(dnsUrl).hostname;
-    return vercelUrl === dnsHost;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Read gallery images from local content/gallery/*.json files.
- * Used when running on the DNS deployment to avoid self-referential fetch.
- */
-function readGalleryImagesLocal(): GalleryImage[] {
-  try {
-    const galleryDir = path.join(process.cwd(), 'content/gallery');
-    if (!fs.existsSync(galleryDir)) return [];
-    const files = fs.readdirSync(galleryDir).filter(f => f.endsWith('.json'));
-    return files.map(f => {
-      const content = fs.readFileSync(path.join(galleryDir, f), 'utf-8');
-      return JSON.parse(content) as GalleryImage;
-    });
-  } catch {
-    return [];
-  }
-}
-
-/**
  * Fetch gallery images from the DNS deployment.
  * Always fetches from DNS - no local fallback, no Google Drive.
+ * Falls back to local content/gallery/*.json when running on the DNS
+ * deployment itself (self-referential fetch returns empty).
  */
 export async function getGalleryImages(): Promise<GalleryImage[]> {
-  // When running on the DNS deployment itself, read from local files
-  // to avoid a self-referential fetch via DNS_DEPLOYMENT_URL.
-  if (isRunningOnDnsDeployment()) {
-    return readGalleryImagesLocal();
-  }
-
   if (!process.env.DNS_ENV || !process.env.DNS_DEPLOYMENT_URL) {
-    console.warn('DNS_ENV or DNS_DEPLOYMENT_URL not set, returning empty gallery');
-    return [];
+    return readGalleryImagesLocal();
   }
   try {
     const res = await fetch(`${process.env.DNS_DEPLOYMENT_URL}/api/public/gallery`, {
       headers: { Accept: 'application/json' },
       cache: 'no-store',
     });
-    if (!res.ok) return [];
+    if (!res.ok) return readGalleryImagesLocal();
     const data = await res.json();
-    if (!data || !Array.isArray(data.images)) return [];
-    return data.images as GalleryImage[];
+    if (data && Array.isArray(data.images) && data.images.length > 0) {
+      return data.images as GalleryImage[];
+    }
+    // DNS returned empty — we may be on the DNS deployment itself.
+    // Fall back to local files.
+    return readGalleryImagesLocal();
   } catch {
-    return [];
+    return readGalleryImagesLocal();
   }
 }
 
@@ -239,37 +203,57 @@ function readWritingPostsLocal(): WritingPost[] {
 /**
  * Fetch writing posts from the DNS deployment.
  * Always fetches from DNS - no local fallback, no Google Drive.
+ * Falls back to local content/writings/*.md when running on the DNS
+ * deployment itself (self-referential fetch returns empty).
  */
 export async function getWritingPosts(publishedOnly = true): Promise<WritingPost[]> {
-  // When running on the DNS deployment itself, read from local files
-  // to avoid a self-referential fetch via DNS_DEPLOYMENT_URL.
-  if (isRunningOnDnsDeployment()) {
+  if (!process.env.DNS_ENV || !process.env.DNS_DEPLOYMENT_URL) {
     const posts = readWritingPostsLocal();
     if (publishedOnly) {
       return posts.filter(p => p.published);
     }
     return posts;
   }
-
-  if (!process.env.DNS_ENV || !process.env.DNS_DEPLOYMENT_URL) {
-    console.warn('DNS_ENV or DNS_DEPLOYMENT_URL not set, returning empty writings');
-    return [];
-  }
   try {
     const res = await fetch(`${process.env.DNS_DEPLOYMENT_URL}/api/public/writings`, {
       headers: { Accept: 'application/json' },
       cache: 'no-store',
     });
-    if (!res.ok) return [];
+    if (!res.ok) {
+      const posts = readWritingPostsLocal();
+      if (publishedOnly) {
+        return posts.filter(p => p.published);
+      }
+      return posts;
+    }
     const data = await res.json();
-    if (!data || !Array.isArray(data.posts)) return [];
+    if (!data || !Array.isArray(data.posts)) {
+      const posts = readWritingPostsLocal();
+      if (publishedOnly) {
+        return posts.filter(p => p.published);
+      }
+      return posts;
+    }
     let posts = data.posts as WritingPost[];
+    if (posts.length > 0) {
+      if (publishedOnly) {
+        posts = posts.filter(p => p.published);
+      }
+      return posts;
+    }
+    // DNS returned empty — we may be on the DNS deployment itself.
+    // Fall back to local files.
+    const localPosts = readWritingPostsLocal();
     if (publishedOnly) {
-      posts = posts.filter(p => p.published);
+      return localPosts.filter(p => p.published);
+    }
+    return localPosts;
+  } catch {
+    const posts = readWritingPostsLocal();
+    if (publishedOnly) {
+      return posts.filter(p => p.published);
     }
     return posts;
-  } catch {
-    return [];
   }
 }
 

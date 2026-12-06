@@ -126,7 +126,7 @@ export default async function Home() {
                 <p className="am-desc">Curated screenshots, diagrams, and visual work from projects and experiments.</p>
               </div>
               <div className="am-gallery-preview">
-                {galleryImages.slice(0, 3).map((image) => (
+                {galleryImages.map((image) => (
                   <Link key={image.filename} href={dnsUrl(image.url) || `/gallery/${image.filename}`} className="am-gallery-item">
                     <img 
                       src={dnsUrl(image.url) || `/gallery/${image.filename}`} 
@@ -257,6 +257,12 @@ export default async function Home() {
                   <span className="dossier-label">Ko-fi</span>
                   <span className="dossier-val">
                     <a href="https://ko-fi.com/bitzzdev" target="_blank" rel="noreferrer">bitzzdev</a>
+                  </span>
+                </div>
+                <div className="dossier-item">
+                  <span className="dossier-label">Modrinth</span>
+                  <span className="dossier-val">
+                    <a href="https://modrinth.com/user/bitzzdev" target="_blank" rel="noreferrer">bitzzdev</a>
                   </span>
                 </div>
                 <div className="dossier-item">

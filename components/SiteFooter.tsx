@@ -14,6 +14,7 @@ export default function SiteFooter() {
           <Link href="/writings">Writings</Link>
           <a href="https://github.com/bitzzdev" target="_blank" rel="noreferrer">GitHub</a>
           <a href="https://gitlab.com/bitzzdev" target="_blank" rel="noreferrer">GitLab</a>
+          <a href="https://modrinth.com/user/bitzzdev" target="_blank" rel="noreferrer">Modrinth</a>
           <a href="https://ko-fi.com/bitzzdev" target="_blank" rel="noreferrer">Ko-fi</a>
           <a href="https://www.reddit.com/user/bitzzdev/" target="_blank" rel="noreferrer">Reddit</a>
           <a href="https://x.com/bitzzdev" target="_blank" rel="noreferrer">X (Twitter)</a>

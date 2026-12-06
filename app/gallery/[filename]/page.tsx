@@ -61,6 +61,8 @@ export default async function GalleryImagePage({ params }: GalleryImagePageProps
   const prevImage = currentIndex > 0 ? images[currentIndex - 1] : null;
   const nextImage = currentIndex < images.length - 1 ? images[currentIndex + 1] : null;
 
+  const imageUrl = dnsUrl(image.url) || `https://bitz.is-a.dev/gallery/${filename}`;
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -84,8 +86,6 @@ export default async function GalleryImagePage({ params }: GalleryImagePageProps
       },
     ],
   };
-
-  const imageUrl = dnsUrl(image.url) || `https://bitz.is-a.dev/gallery/${filename}`;
 
   return (
     <>

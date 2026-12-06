@@ -103,7 +103,7 @@ export async function getGalleryImages(): Promise<GalleryImage[]> {
     return [];
   }
   try {
-    const res = await fetch(`${process.env.DNS_DEPLOYMENT_URL}/api/public/gallery`, {
+    const res = await fetch(`${process.env.DNS_DEPLOYMENT_URL}/gallery.json`, {
       headers: { Accept: 'application/json' },
       cache: 'no-store',
     });
@@ -171,7 +171,7 @@ export async function getWritingPosts(publishedOnly = true): Promise<WritingPost
     return [];
   }
   try {
-    const res = await fetch(`${process.env.DNS_DEPLOYMENT_URL}/api/public/writings`, {
+    const res = await fetch(`${process.env.DNS_DEPLOYMENT_URL}/writings.json`, {
       headers: { Accept: 'application/json' },
       cache: 'no-store',
     });

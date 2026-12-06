@@ -741,8 +741,7 @@ body {
   gap: 1px;
   background: var(--border-faint);
   border: 1px solid var(--border-faint);
-  margin-bottom: 24px;
-  width: 100%;
+  margin: 0 var(--text-inset) 24px;
   max-width: var(--max-w);
 }
 

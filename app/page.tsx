@@ -8,7 +8,6 @@ import ContactForm from "@/components/ContactForm";
 import CpuAsciiArt from "@/components/CpuAsciiArt";
 import AboutHalftoneImage from "@/components/AboutHalftoneImage";
 import MinimalSkillsList from "@/components/MinimalSkillsList";
-import { xeh, xehTeam, xehProducts } from "@/lib/xeh";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -77,8 +76,18 @@ export default async function Home() {
                     Dev Borah (Bitupan Borah), Software Developer
                   </h1>
                   <p className="hero__subtitle">
-                    Software developer and open-source creator from Lakhimpur, Assam, India.
-                    Building low-latency web platforms, Linux tooling, and systems software. Open source on GitHub and GitLab.
+                    Software developer and open-source creator from Lakhimpur,
+                    Assam, India. Building low-latency web platforms, Linux
+                    tooling, and systems software.
+                  </p>
+                  <p className="hero__subtitle">
+                    <Link
+                      href="/xeh"
+                      className="hero__xeh-link"
+                      aria-label="Joined Forces with XEH - view full dossier"
+                    >
+                      <span className="hero__xeh-shine">Joined Forces with XEH</span>
+                    </Link>
                   </p>
                 </div>
 
@@ -92,71 +101,6 @@ export default async function Home() {
                 </div>
               </div>
             </div>
-          </div>
-        </section>
-
-        {/* XEH section */}
-        <section className="am-section" id="xeh" aria-labelledby="xeh-heading">
-          <div className="am-inner">
-            <div className="am-section-head">
-              <span className="am-eyebrow">/NOW BUILDING</span>
-              <h2 className="am-h2" id="xeh-heading">Working with XEH (XEHhq)</h2>
-            </div>
-
-            <a
-              href="/xeh"
-              className="xeh-partner-badge"
-              aria-label="Joined Forces with XEH - view full dossier"
-            >
-              <span className="xeh-partner-badge__dot" aria-hidden="true" />
-              <span className="xeh-partner-badge__text">Joined Forces with XEH</span>
-              <span className="xeh-partner-badge__arrow">→</span>
-            </a>
-
-            <div className="xeh-banner" role="status">
-              <span className="xeh-banner__dot" aria-hidden="true" />
-              <p>
-                <strong>Now working with XEH.</strong> {xeh.tagline} Linux tools, developer
-                utilities, frontend systems, and practical software, built in the open.
-              </p>
-              <Link href="/xeh" className="xeh-banner__link">
-                Full dossier
-              </Link>
-            </div>
-
-            <div className="xeh-team-grid">
-              {xehTeam.map((member) => (
-                <div className="xeh-card" key={member.name}>
-                  <span className="xeh-card__label">{member.label}</span>
-                  <span className="xeh-card__name">{member.name}</span>
-                  <span className="xeh-card__role">{member.role}</span>
-                  <a
-                    className="xeh-card__link"
-                    href={member.href}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {member.hrefLabel}
-                  </a>
-                </div>
-              ))}
-            </div>
-
-            <div className="xeh-product-grid">
-              {xehProducts.map((product) => (
-                <div className="xeh-product" key={product.name}>
-                  <div className="xeh-product__top">
-                    <span className="xeh-product__name">{product.name}</span>
-                    <span className="xeh-product__status">{product.status}</span>
-                  </div>
-                  <p className="xeh-product__desc">{product.description}</p>
-                </div>
-              ))}
-            </div>
-
-            <Link href="/xeh" className="xeh-more">
-              Read the full XEH page: team, products, focus areas, and engineering philosophy
-            </Link>
           </div>
         </section>
 

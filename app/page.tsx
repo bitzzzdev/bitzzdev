@@ -126,7 +126,7 @@ export default async function Home() {
                 <p className="am-desc">Curated screenshots, diagrams, and visual work from projects and experiments.</p>
               </div>
               <div className="am-gallery-preview">
-                {galleryImages.slice(0, 3).map((image) => (
+                {galleryImages.map((image) => (
                   <Link key={image.filename} href={dnsUrl(image.url) || `/gallery/${image.filename}`} className="am-gallery-item">
                     <img 
                       src={dnsUrl(image.url) || `/gallery/${image.filename}`} 

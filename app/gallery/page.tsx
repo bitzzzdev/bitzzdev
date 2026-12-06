@@ -3,7 +3,7 @@ import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import JsonLd from '@/components/JsonLd';
 import GalleryGrid from '@/components/GalleryGrid';
-import { getGalleryImages, getGalleryCategories } from '@/lib/content';
+import { getGalleryImages, getGalleryCategories, dnsUrl } from '@/lib/content';
 
 export const metadata: Metadata = {
   title: 'Gallery | Dev Borah',
@@ -21,9 +21,9 @@ export const metadata: Metadata = {
     description: 'Screenshots, diagrams, and visual work from projects and experiments.',
     images: [
       {
-        url: 'https://bitz.is-a.dev/favicon.png',
-        width: 512,
-        height: 512,
+        url: 'https://devdns.vercel.app/public/images/nature1.jpg',
+        width: 1200,
+        height: 800,
         alt: 'Dev Borah gallery — photography and visual work',
       },
     ],
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Gallery | Dev Borah',
     description: 'A curated gallery of visual work from projects and experiments.',
-    images: ['https://bitz.is-a.dev/favicon.png'],
+    images: ['https://devdns.vercel.app/public/images/nature1.jpg'],
   },
 };
 
@@ -50,7 +50,7 @@ export default async function GalleryPage() {
         '@id': 'https://bitz.is-a.dev/gallery#gallery',
         name: 'Gallery',
         description: 'A curated gallery of screenshots, diagrams, and visual work from projects and experiments.',
-        image: visibleImages.filter(img => img.indexable).map(img => `https://bitz.is-a.dev/gallery/${img.filename}`),
+        image: visibleImages.filter(img => img.indexable).map(img => dnsUrl(img.url) || `https://bitz.is-a.dev/gallery/${img.filename}`),
         publisher: { '@id': 'https://bitz.is-a.dev/#person' },
       },
       ...visibleImages
@@ -60,9 +60,9 @@ export default async function GalleryPage() {
           '@id': `https://bitz.is-a.dev/gallery/${img.filename}#image`,
           name: img.title,
           description: img.description || `${img.title} — photography by Dev Borah`,
-          contentUrl: `https://bitz.is-a.dev/gallery/${img.filename}`,
+          contentUrl: dnsUrl(img.url) || `https://bitz.is-a.dev/gallery/${img.filename}`,
           url: `https://bitz.is-a.dev/gallery/${img.filename}`,
-          thumbnailUrl: img.url,
+          thumbnailUrl: dnsUrl(img.url) || img.url,
           datePublished: img.date,
           author: { '@id': 'https://bitz.is-a.dev/#person' },
           copyrightHolder: { '@id': 'https://bitz.is-a.dev/#person' },

@@ -25,6 +25,8 @@ export async function generateMetadata({ params }: GalleryImagePageProps): Promi
     return { title: 'Not Found' };
   }
 
+  const imageUrl = dnsUrl(image.url) || `https://bitz.is-a.dev/gallery/${filename}`;
+
   return {
     title: `${image.title} | Gallery`,
     description: image.description || `View ${image.title} in the gallery.`,
@@ -35,13 +37,13 @@ export async function generateMetadata({ params }: GalleryImagePageProps): Promi
       siteName: 'Bitz: Dev Borah',
       title: image.title,
       description: image.description || `View ${image.title} in the gallery.`,
-      images: [`https://bitz.is-a.dev/gallery/${filename}`],
+      images: [imageUrl],
     },
     twitter: {
       card: 'summary_large_image',
       title: image.title,
       description: image.description || `View ${image.title} in the gallery.`,
-      images: [`https://bitz.is-a.dev/gallery/${filename}`],
+      images: [imageUrl],
     },
   };
 }
@@ -67,7 +69,7 @@ export default async function GalleryImagePage({ params }: GalleryImagePageProps
         '@id': `https://bitz.is-a.dev/gallery/${filename}#image`,
         name: image.title,
         description: image.description,
-        contentUrl: `https://bitz.is-a.dev/gallery/${filename}`,
+        contentUrl: imageUrl,
         datePublished: image.date,
         keywords: image.tags.join(', '),
         category: image.category,
@@ -83,7 +85,7 @@ export default async function GalleryImagePage({ params }: GalleryImagePageProps
     ],
   };
 
-  const imageUrl = dnsUrl(image.url) || `/gallery/${filename}`;
+  const imageUrl = dnsUrl(image.url) || `https://bitz.is-a.dev/gallery/${filename}`;
 
   return (
     <>

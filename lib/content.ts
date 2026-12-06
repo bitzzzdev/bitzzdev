@@ -237,7 +237,8 @@ export async function getWritingPost(slug: string): Promise<WritingPost | null> 
 
 /**
  * Normalize DNS gallery URL for serving from main portfolio public directory.
- * DNS API returns /portfolio/gallery/filename; main portfolio serves at /gallery/filename.
+ * DNS serves static files at /public/images/, /public/json/, /public/mds/.
+ * Prepends DNS deployment base URL to construct full absolute URLs.
  * Re-exported from ./dns-url so client components can import it without pulling in fs/path.
  */
 export { dnsUrl } from './dns-url'

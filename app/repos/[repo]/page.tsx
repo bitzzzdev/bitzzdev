@@ -68,11 +68,20 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
       siteName: "Bitz: Dev Borah",
       title: `${name} | Dev Borah`,
       description,
+      images: [
+        {
+          url: "https://bitz.is-a.dev/favicon.png",
+          width: 512,
+          height: 512,
+          alt: `${name} repository by Dev Borah`,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: `${name} | Dev Borah`,
       description,
+      images: ["https://bitz.is-a.dev/favicon.png"],
     },
   };
 }

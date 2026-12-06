@@ -15,11 +15,20 @@ export const metadata: Metadata = {
     siteName: 'Bitz: Dev Borah',
     title: 'Writings | Dev Borah',
     description: 'Technical writings, project postmortems, engineering notes, and thoughts on software development.',
+    images: [
+      {
+        url: 'https://bitz.is-a.dev/favicon.png',
+        width: 512,
+        height: 512,
+        alt: 'Dev Borah writings — technical articles and engineering notes',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Writings | Dev Borah',
     description: 'Technical writings, project postmortems, engineering notes, and thoughts on software development.',
+    images: ['https://bitz.is-a.dev/favicon.png'],
   },
 }
 

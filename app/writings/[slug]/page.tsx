@@ -25,6 +25,8 @@ export async function generateMetadata({ params }: WritingPostPageProps): Promis
     return { title: 'Not Found' };
   }
 
+  const ogImage = post.image || `https://bitz.is-a.dev/favicon.png`;
+
   return {
     title: `${post.title} | Writings`,
     description: post.description || post.title,
@@ -39,11 +41,13 @@ export async function generateMetadata({ params }: WritingPostPageProps): Promis
       authors: ['Dev Borah'],
       section: post.category,
       tags: post.tags,
+      images: [ogImage],
     },
     twitter: {
       card: 'summary_large_image',
       title: post.title,
       description: post.description || post.title,
+      images: [ogImage],
     },
     other: {
       'article:published_time': post.date,
@@ -94,6 +98,7 @@ export default async function WritingPostPage({ params }: WritingPostPageProps) 
           '@type': 'WebPage',
           '@id': `https://bitz.is-a.dev/writings/${slug}`,
         },
+        image: `https://bitz.is-a.dev/favicon.png`,
         keywords: post.tags.join(', '),
         articleSection: post.category,
       },

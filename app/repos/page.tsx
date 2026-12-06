@@ -19,12 +19,21 @@ export const metadata: Metadata = {
     title: "Public repositories | Dev Borah",
     description:
       "Browse every public repository by Dev Borah (bitzzdev): filter by tags, read the README, and explore the code in your browser.",
+    images: [
+      {
+        url: "https://bitz.is-a.dev/favicon.png",
+        width: 512,
+        height: 512,
+        alt: "Dev Borah repositories — open source projects and code",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Public repositories | Dev Borah",
     description:
-      "Open-source repositories by Dev Borah (bitzzdev), served live from GitHub with automatic GitLab fallback.",
+      "Browse every public repository by Dev Borah (bitzzdev): filter by tags, read the README, and explore the code in your browser.",
+    images: ["https://bitz.is-a.dev/favicon.png"],
   },
 };
 

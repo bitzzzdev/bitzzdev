@@ -50,11 +50,11 @@ export default async function GalleryPage() {
         '@id': 'https://bitz.is-a.dev/gallery#gallery',
         name: 'Gallery',
         description: 'A curated gallery of screenshots, diagrams, and visual work from projects and experiments.',
-        image: visibleImages.filter(img => img.indexable).map(img => dnsUrl(img.url) || `https://bitz.is-a.dev/gallery/${img.filename}`),
+        image: visibleImages.filter(img => img.indexable !== false).map(img => dnsUrl(img.url) || `https://bitz.is-a.dev/gallery/${img.filename}`),
         publisher: { '@id': 'https://bitz.is-a.dev/#person' },
       },
       ...visibleImages
-        .filter(img => img.indexable)
+        .filter(img => img.indexable !== false)
         .map((img, index) => ({
           '@type': 'ImageObject',
           '@id': `https://bitz.is-a.dev/gallery/${img.filename}#image`,

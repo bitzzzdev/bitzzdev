@@ -7,5 +7,9 @@
 export function dnsUrl(url: string | undefined): string {
   if (!url) return ''
   const base = process.env.DNS_DEPLOYMENT_URL || ''
+  // If URL is already absolute, return as-is
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    return url
+  }
   return base + url
 }

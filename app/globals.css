@@ -781,8 +781,8 @@ body {
   padding: 20px;
   border: 1px solid var(--border-faint);
   background: var(--bg-elevated);
-  margin-bottom: 24px;
-  width: 100%;
+  margin: 0 var(--text-inset) 24px;
+  max-width: var(--max-w);
 }
 
 .edu-entry {

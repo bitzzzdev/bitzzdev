@@ -101,10 +101,17 @@ export default async function Home() {
             <div className="am-section-head">
               <span className="am-eyebrow">/NOW BUILDING</span>
               <h2 className="am-h2" id="xeh-heading">Working with XEH (XEHhq)</h2>
-              <p className="am-desc">
-                {xeh.description} I am the founder and lead developer there.
-              </p>
             </div>
+
+            <a
+              href="/xeh"
+              className="xeh-partner-badge"
+              aria-label="Joined Forces with XEH - view full dossier"
+            >
+              <span className="xeh-partner-badge__dot" aria-hidden="true" />
+              <span className="xeh-partner-badge__text">Joined Forces with XEH</span>
+              <span className="xeh-partner-badge__arrow">→</span>
+            </a>
 
             <div className="xeh-banner" role="status">
               <span className="xeh-banner__dot" aria-hidden="true" />

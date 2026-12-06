@@ -862,8 +862,7 @@ body {
   background: var(--bg);
   padding: 24px;
   max-width: var(--max-w);
-  margin-left: auto;
-  margin-right: auto;
+  margin: 24px var(--text-inset) 0;
 }
 
 .mini-skills-wrap > .inner {

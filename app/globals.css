@@ -743,6 +743,7 @@ body {
   border: 1px solid var(--border-faint);
   margin-bottom: 24px;
   width: 100%;
+  max-width: var(--max-w);
 }
 
 .dossier-item {
@@ -2153,7 +2154,10 @@ body {
 }
 
 .hero__xeh-link:hover {
-  color: var(--accent-text);
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
 }
 
 .hero__xeh-shine {

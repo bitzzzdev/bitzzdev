@@ -862,6 +862,9 @@ body {
   background: var(--bg);
   padding: 24px;
   width: 100%;
+  max-width: var(--max-w);
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .mini-skills-wrap > .inner {

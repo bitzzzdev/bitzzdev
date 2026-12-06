@@ -2138,6 +2138,55 @@ body {
   margin-left: 2px;
 }
 
+.hero__xeh-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-size: 15px;
+  transition: color 0.3s ease;
+}
+
+.hero__xeh-link:hover {
+  color: var(--accent-text);
+}
+
+.hero__xeh-shine {
+  position: relative;
+  display: inline-block;
+}
+
+.hero__xeh-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.4) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shine 3s linear infinite;
+  mask-image: linear-gradient(90deg, black 100%, transparent 0%);
+  -webkit-mask-image: linear-gradient(90deg, black 100%, transparent 0%);
+  mask-size: 200% 100%;
+}
+
+@keyframes shine {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
 .xeh-team-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

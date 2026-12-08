@@ -292,7 +292,7 @@ export default async function Home() {
                 <div className="dossier-item">
                   <span className="dossier-label">Instagram</span>
                   <span className="dossier-val">
-                    <a href="https://instagram.com/bitz.dev" target="_blank" rel="noreferrer">@bitz.dev</a>
+                    <a href="https://instagram.com/bitzzdev" target="_blank" rel="noreferrer">@bitzzdev</a>
                   </span>
                 </div>
                 <div className="dossier-item">

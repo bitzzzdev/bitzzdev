@@ -2655,7 +2655,6 @@ body {
 }
 
 .gallery-image-article { margin: 0; padding: 0 var(--text-inset); }
-.gallery-image-main { max-width: 900px; width: 100%; height: auto; display: block; }
 
 .gallery-image-header {
   margin-bottom: 24px;
@@ -2711,13 +2710,6 @@ body {
   height: auto;
   display: block;
   cursor: pointer;
-}
-
-.gallery-image-wrapper {
-  position: relative;
-  display: inline-block;
-  max-width: 900px;
-  width: 100%;
 }
 
 /* ============================================================

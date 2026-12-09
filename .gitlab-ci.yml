@@ -15,7 +15,6 @@ build:
   before_script:
     - npm ci --cache .npm --prefer-offline
   script:
-    - npm run build
     - node --test scripts/gallery-smoke.mjs
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"

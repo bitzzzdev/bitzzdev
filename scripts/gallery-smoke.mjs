@@ -28,16 +28,21 @@ let next;
 before(async () => {
   fixture.listen(0, '127.0.0.1');
   await once(fixture, 'listening');
-  next = spawn(process.execPath, [
-    'node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', '3091',
-  ], {
+  const options = {
     env: {
       ...process.env,
       DNS_ENV: 'preview',
       DNS_DEPLOYMENT_URL: `http://127.0.0.1:${fixture.address().port}`,
     },
     stdio: 'inherit',
-  });
+  };
+  const build = spawn('npm', ['run', 'build'], options);
+  const [buildStatus] = await once(build, 'exit');
+  assert.equal(buildStatus, 0, 'Next.js build failed');
+
+  next = spawn(process.execPath, [
+    'node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', '3091',
+  ], options);
 
   for (let attempt = 0; attempt < 60 && next.exitCode === null; attempt++) {
     try {

@@ -32,6 +32,8 @@ jobs:
         run: npm ci
       - name: Build
         run: npm run build
+      - name: Check gallery rendering
+        run: node --test scripts/gallery-smoke.mjs
 
   deploy-dns:
     needs: build

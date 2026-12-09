@@ -7,6 +7,7 @@ import SiteFooter from "@/components/SiteFooter";
 import ContactForm from "@/components/ContactForm";
 import CpuAsciiArt from "@/components/CpuAsciiArt";
 import AboutHalftoneImage from "@/components/AboutHalftoneImage";
+import GalleryImage from "@/components/GalleryImage";
 import MinimalSkillsList from "@/components/MinimalSkillsList";
 import type { Metadata } from "next";
 
@@ -123,15 +124,15 @@ export default async function Home() {
               <div className="am-section-head">
                 <span className="am-eyebrow">/VISUAL ARCHIVE</span>
                 <h2 className="am-h2" id="gallery-heading">Gallery ({galleryImages.length})</h2>
-                <p className="am-desc">Curated screenshots, diagrams, and visual work from projects and experiments.</p>
+                <p className="am-desc">Photos, screenshots, and diagrams from my projects and experiments.</p>
               </div>
               <div className="am-gallery-preview">
                 {galleryImages.slice(0, 4).map((image) => (
                   <Link key={image.filename} href={dnsUrl(image.url) || `/gallery/${image.filename}`} className="am-gallery-item">
-                    <img 
-                      src={dnsUrl(image.url) || `/gallery/${image.filename}`} 
-                      alt={image.title} 
-                      loading="lazy"
+                    <GalleryImage
+                      src={dnsUrl(image.url) || `/gallery/${image.filename}`}
+                      alt={image.title}
+                      placement="home"
                     />
                     <div className="am-gallery-overlay">
                       <span className="am-gallery-title">{image.title}</span>

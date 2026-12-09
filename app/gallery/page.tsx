@@ -5,9 +5,11 @@ import JsonLd from '@/components/JsonLd';
 import GalleryGrid from '@/components/GalleryGrid';
 import { getGalleryImages, getGalleryCategories, dnsUrl } from '@/lib/content';
 
+const galleryDescription = 'Photos, screenshots, and diagrams from my projects and experiments.';
+
 export const metadata: Metadata = {
   title: 'Gallery | Dev Borah',
-  description: 'A curated gallery of screenshots, diagrams, and visual work from projects and experiments.',
+  description: galleryDescription,
   alternates: { canonical: 'https://bitz.is-a.dev/gallery' },
   keywords: [
     'Dev Borah', 'Bitupan Borah', 'bitz.dev', 'bitzzdev', 'photography',
@@ -18,7 +20,7 @@ export const metadata: Metadata = {
     url: 'https://bitz.is-a.dev/gallery',
     siteName: 'Bitz: Dev Borah',
     title: 'Gallery | Dev Borah',
-    description: 'Screenshots, diagrams, and visual work from projects and experiments.',
+    description: galleryDescription,
     images: [
       {
         url: 'https://devdns.vercel.app/public/images/nature1.jpg',
@@ -31,7 +33,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Gallery | Dev Borah',
-    description: 'A curated gallery of visual work from projects and experiments.',
+    description: galleryDescription,
     images: ['https://devdns.vercel.app/public/images/nature1.jpg'],
   },
 };
@@ -40,7 +42,9 @@ export default async function GalleryPage() {
   const images = await getGalleryImages();
   const categories = await getGalleryCategories();
 
-  const visibleImages = images.filter(img => !img.hidden && !img.filename.startsWith('.'));
+  const visibleImages = images
+    .filter(img => !img.hidden && !img.filename.startsWith('.'))
+    .map(img => ({ ...img, src: dnsUrl(img.url) || `/gallery/${img.filename}` }));
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -49,7 +53,7 @@ export default async function GalleryPage() {
         '@type': 'ImageGallery',
         '@id': 'https://bitz.is-a.dev/gallery#gallery',
         name: 'Gallery',
-        description: 'A curated gallery of screenshots, diagrams, and visual work from projects and experiments.',
+        description: galleryDescription,
         image: visibleImages.filter(img => img.indexable !== false).map(img => dnsUrl(img.url) || `https://bitz.is-a.dev/gallery/${img.filename}`),
         publisher: { '@id': 'https://bitz.is-a.dev/#person' },
       },
@@ -92,7 +96,7 @@ export default async function GalleryPage() {
               <span className="am-eyebrow">/VISUAL</span>
               <h1 className="am-h2" id="gallery-heading">Gallery</h1>
               <p className="am-desc">
-                Screenshots, diagrams, architecture sketches, and visual artifacts from projects and experiments.
+                {galleryDescription}{' '}
                 {visibleImages.length} images across {categories.length} categories.
               </p>
             </div>

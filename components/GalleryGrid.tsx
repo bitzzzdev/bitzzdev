@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { dnsUrl } from '@/lib/dns-url';
+import GalleryImage from '@/components/GalleryImage';
 
 interface GalleryImageProps {
   filename: string;
@@ -11,7 +11,7 @@ interface GalleryImageProps {
   date: string;
   category: string;
   tags: string[];
-  url?: string;
+  src: string;
 }
 
 interface GalleryGridProps {
@@ -73,21 +73,21 @@ export default function GalleryGrid({ images, categories }: GalleryGridProps) {
                 aria-label={`View ${img.title}`}
                 prefetch
               >
-                <img
-                  src={dnsUrl(img.url) || `/gallery/${img.filename}`}
-                  alt={`${img.title} — photography by Dev Borah`}
-                  loading="lazy"
+                <GalleryImage
+                  src={img.src}
+                  alt=""
+                  placement="grid"
                   className="gallery-image"
                 />
-                <figcaption className="gallery-caption">
-                  <span className="gallery-title">{img.title}</span>
-                  {img.description && <span className="gallery-desc">{img.description}</span>}
-                  <span className="gallery-meta">
-                    <span className="gallery-category-tag">{img.category}</span>
-                    <time dateTime={img.date}>{new Date(img.date).toLocaleDateString()}</time>
-                  </span>
-                </figcaption>
               </Link>
+              <figcaption className="gallery-caption">
+                <span className="gallery-title">{img.title}</span>
+                {img.description?.trim() && <span className="gallery-desc">{img.description.trim()}</span>}
+                <span className="gallery-meta">
+                  <span className="gallery-category-tag">{img.category}</span>
+                  <time dateTime={img.date}>{new Date(img.date).toLocaleDateString()}</time>
+                </span>
+              </figcaption>
             </figure>
           ))}
         </div>

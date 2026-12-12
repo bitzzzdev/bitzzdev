@@ -33,7 +33,7 @@ export default function LicensePage() {
       <SiteHeader base="/" />
 
       <main>
-        <article className="am-section license-page" aria-labelledby="license-heading">
+        <article className="am-section license-page" aria-labelledby="license-heading" style={{ paddingBottom: "var(--side-pad)" }}>
           <div className="am-inner">
             <div className="am-section-head">
               <span className="am-eyebrow">/LICENSE</span>
@@ -45,7 +45,7 @@ export default function LicensePage() {
               </p>
             </div>
 
-            <div className="am-license-meta">
+            <div className="am-license-meta" style={{ overflowWrap: "break-word" }}>
               <p>
                 <strong>Copyright (c) 2026 Dev Borah (Bitupan Borah).</strong> All rights reserved.
               </p>
@@ -63,7 +63,7 @@ export default function LicensePage() {
               </p>
             </div>
 
-            <div className="am-license-body">
+            <div className="am-license-body" style={{ overflowWrap: "break-word" }}>
               <h2>1. Definitions</h2>
               <p>
                 For the purposes of this license:

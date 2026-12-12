@@ -57,3 +57,25 @@ jobs:
         run: |
           git push github dns || echo "github push failed"
           git push gitlab dns || echo "gitlab push failed"
+
+
+  sync-gitlab-dev:
+    needs: build
+    if: github.ref == 'refs/heads/dev' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+      - name: Set up GitLab remote
+        run: |
+          git remote add gitlab "https://oauth2:${{ secrets.GITLAB_TOKEN }}@gitlab.com/bitzzdev/bitzzdev.git" 2>/dev/null || git remote set-url gitlab "https://oauth2:${{ secrets.GITLAB_TOKEN }}@gitlab.com/bitzzdev/bitzzdev.git"
+      - name: Push dev branch to GitLab
+        run: |
+          git fetch origin
+          git checkout -B dev origin/dev
+          git push gitlab dev

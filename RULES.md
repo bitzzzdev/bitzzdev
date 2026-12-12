@@ -7,3 +7,5 @@
 - DNS code lives in separate repos: `https://github.com/bitzzzdev/dns` (GitHub) and `git@gitlab.com:bitzzdev/dns.git` (GitLab) — NOT in bitzzzdev/bitzzdev.
 - DNS branches (`dns`, `dns-preview`) are pushed to the DNS repos, not to bitzzzdev/bitzzdev.
 - DNS deployment (`devdns.vercel.app`) is the staging target for the `dns` branch; portfolio production (`bitz.is-a.dev`) is separate.
+
+- CI sync: `.github/workflows/ci.yml` job `sync-gitlab-dev` pushes the `dev` branch to GitLab (`bitzzdev/bitzzdev`) after the GitHub `build` job passes on a `dev` push, using the `GITLAB_TOKEN` repository secret. Add `GITLAB_TOKEN` in GitHub repo Settings > Secrets and variables > Actions before this job can push.

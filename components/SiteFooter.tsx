@@ -10,6 +10,7 @@ export default function SiteFooter() {
         <div className="am-footer-links">
           <Link href="/repos">Repos</Link>
           <Link href="/xeh">XEH</Link>
+          <a href="/license" target="_blank" rel="noreferrer">Dev License (DPCL-1.0)</a>
           <Link href="/gallery">Gallery</Link>
           <Link href="/writings">Writings</Link>
           <a href="https://github.com/bitzzdev" target="_blank" rel="noreferrer">GitHub</a>
